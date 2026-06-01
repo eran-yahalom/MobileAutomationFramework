@@ -5,6 +5,7 @@ import com.google.inject.Inject;
 import io.appium.java_client.AppiumBy;
 import io.appium.java_client.AppiumDriver;
 import io.appium.java_client.pagefactory.AndroidFindBy;
+import io.appium.java_client.pagefactory.iOSXCUITFindBy;
 import lombok.extern.log4j.Log4j2;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.PointerInput;
@@ -16,6 +17,7 @@ import java.util.*;
 @Log4j2
 public class CartPage extends BasePage {
 
+    @iOSXCUITFindBy(iOSClassChain = "**/XCUIElementTypeOther[`name == \"test-Item\"`][`index == 0`]")
     @AndroidFindBy(accessibility = "test-Item")
     private List<WebElement> products;
 
@@ -28,18 +30,22 @@ public class CartPage extends BasePage {
     @AndroidFindBy(accessibility = "total price")
     private WebElement totalPriceLabel;
 
+    @iOSXCUITFindBy(accessibility = "test-CHECKOUT")
     @AndroidFindBy(accessibility = "test-CHECKOUT")
     private WebElement checkOutButton;
 
     @AndroidFindBy(accessibility = "Go Shopping button")
     private WebElement goShoppingButton;
 
+    @iOSXCUITFindBy(iOSClassChain = "**/XCUIElementTypeOther[`name == 'test-Item'`]/XCUIElementTypeOther[`index == 0`]")
     @AndroidFindBy(accessibility = "test-Amount")
     private List<WebElement> itemsNumber;
 
+    @iOSXCUITFindBy(accessibility = "test-CONTINUE SHOPPING")
     @AndroidFindBy(accessibility = "test-CONTINUE SHOPPING")
     private WebElement continueShoppingButton;
 
+    @iOSXCUITFindBy(iOSClassChain = "**/XCUIElementTypeOther[`name == 'test-Description'`]/XCUIElementTypeStaticText[`index == 0`]")
     @AndroidFindBy(xpath = "//android.view.ViewGroup[@content-desc=\"test-Description\"]/android.widget.TextView[1]")
     private List<WebElement> productsNames;
 

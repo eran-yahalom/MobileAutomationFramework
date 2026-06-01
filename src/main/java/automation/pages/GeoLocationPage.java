@@ -6,6 +6,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import io.appium.java_client.AppiumDriver;
 import io.appium.java_client.pagefactory.AndroidFindBy;
+import io.appium.java_client.pagefactory.iOSXCUITFindBy;
 import lombok.extern.log4j.Log4j2;
 import org.openqa.selenium.WebElement;
 
@@ -18,16 +19,19 @@ public class GeoLocationPage extends BasePage {
     @AndroidFindBy(accessibility = "Start Observing button")
     private WebElement startObservingButton;
 
+    @iOSXCUITFindBy(accessibility = "test-latitude")
     @AndroidFindBy(accessibility = "test-latitude")
     private WebElement latitudeData;
 
+    @iOSXCUITFindBy(accessibility = "test-longitude")
     @AndroidFindBy(accessibility = "test-longitude")
     private WebElement longitudeData;
 
+    @iOSXCUITFindBy(xpath = "**/XCUIElementTypeOther[`name == \"404\"`]")
     @AndroidFindBy(xpath = "//android.widget.TextView[@text=\"404\"]")
     private WebElement error404Text;
 
-    @AndroidFindBy(id="com.android.chrome:id/title")
+    @AndroidFindBy(id = "com.android.chrome:id/title")
     private WebElement welcomeToChromeText;
 
     @Inject
@@ -86,7 +90,7 @@ public class GeoLocationPage extends BasePage {
         return getText(error404Text).contains("404");
     }
 
-    public boolean isWelcomeToChromeTextVisible(){
+    public boolean isWelcomeToChromeTextVisible() {
         return isDisplayed(welcomeToChromeText) && getText(welcomeToChromeText).equalsIgnoreCase(ConfigurationsUtils.readProperty("welcomeToChrome"));
     }
 }

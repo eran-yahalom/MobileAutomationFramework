@@ -3,7 +3,7 @@ Feature: GeoLocation
 
   Background:
     Given user is successfully logged in
-    And User clicks on menu icon
+    And user clicks on menu icon
     And The user navigates to the "GEO LOCATION" screen
     And user closes the geo location pop up
 

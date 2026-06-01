@@ -5,6 +5,7 @@ import com.google.inject.Inject;
 import io.appium.java_client.AppiumBy;
 import io.appium.java_client.AppiumDriver;
 import io.appium.java_client.pagefactory.AndroidFindBy;
+import io.appium.java_client.pagefactory.iOSXCUITFindBy;
 import lombok.extern.log4j.Log4j2;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
@@ -18,27 +19,36 @@ import static automation.utils.Utils.scrollDownALittle;
 @Log4j2
 public class CheckOutOverViewPage extends BasePage {
 
+    @iOSXCUITFindBy(accessibility = "test-CANCEL")
     @AndroidFindBy(accessibility = "test-CANCEL")
     private WebElement cancelButton;
 
+    @iOSXCUITFindBy(accessibility = "test-FINISH")
     @AndroidFindBy(accessibility = "test-FINISH")
     private WebElement finishButton;
 
+    @iOSXCUITFindBy(iOSClassChain = "**/XCUIElementTypeStaticText[`label CONTAINS 'Item total'`]") // iOS Class Chain
     @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, 'Item total')]")
     private WebElement itemTotalValue;
 
+    @iOSXCUITFindBy(iOSClassChain = "**/XCUIElementTypeStaticText[`label CONTAINS 'Tax'`]") // iOS Class Chain
     @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, 'Tax')]")
     private WebElement totalTaxValue;
 
+    @iOSXCUITFindBy(iOSClassChain = "**/XCUIElementTypeStaticText[`name CONTAINS 'Total:'`]") // iOS Class Chain
     @AndroidFindBy(xpath = "//android.widget.TextView[starts-with(@text, 'Total')]")
     private WebElement totalPriceValue;
 
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeOther[@name='test-Item']//XCUIElementTypeStaticText[@name='test-Amount']")
+    // iOS XPath
     @AndroidFindBy(xpath = "//android.view.ViewGroup[@content-desc=\"test-Price\"]")
     private List<WebElement> prices;
 
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[contains(@name, 'Shipping Information')]/following::XCUIElementTypeStaticText[1]")
     @AndroidFindBy(xpath = "//android.widget.TextView[@text='Payment Information:']/following-sibling::android.widget.TextView")
     private List<WebElement> information;
 
+    @iOSXCUITFindBy(iOSClassChain = "**/XCUIElementTypeStaticText[`name CONTAINS 'Payment'`]")
     @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, 'SauceCard')]")
     private WebElement creditCardNumber;
 

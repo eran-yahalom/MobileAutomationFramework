@@ -6,6 +6,7 @@ import com.google.inject.Inject;
 import io.appium.java_client.AppiumBy;
 import io.appium.java_client.AppiumDriver;
 import io.appium.java_client.pagefactory.AndroidFindBy;
+import io.appium.java_client.pagefactory.iOSXCUITFindBy;
 import org.openqa.selenium.WebElement;
 
 import java.util.List;
@@ -13,30 +14,39 @@ import java.util.List;
 
 public class ProductsPage extends BasePage {
 
+    @iOSXCUITFindBy(iOSClassChain = "**/XCUIElementTypeStaticText[`name == \"PRODUCTS\"`]")
     @AndroidFindBy(uiAutomator = "new UiSelector().text(\"PRODUCTS\")")
     private WebElement productsHeaderContainer;
 
+    @iOSXCUITFindBy(iOSClassChain = "**/XCUIElementTypeOther[`name == \"test-Item\"`]")
     @AndroidFindBy(accessibility = "store item")
     private List<WebElement> productItems;
 
+    @iOSXCUITFindBy(iOSClassChain = "**/XCUIElementTypeStaticText[`name == \"test-Item title\"`]")
     @AndroidFindBy(accessibility = "store item text")
     private List<WebElement> productNames;
 
+    @iOSXCUITFindBy(iOSClassChain = "**/XCUIElementTypeStaticText[`name == \"test-Price\"`]")
     @AndroidFindBy(accessibility = "store item price")
     private List<WebElement> productPrices;
 
+    @iOSXCUITFindBy(iOSClassChain = "**/XCUIElementTypeOther[`name == \"test-ADD TO CART\"`]")
     @AndroidFindBy(uiAutomator = "new UiSelector().description(\"test-ADD TO CART\").instance(0)")
     private WebElement addToCartButton;
 
+    @iOSXCUITFindBy(accessibility = "test-REMOVE")
     @AndroidFindBy(uiAutomator = "new UiSelector().description(\"test-REMOVE\")")
     private WebElement removeButton;
 
+    @iOSXCUITFindBy(iOSClassChain = "**/XCUIElementTypeOther[`name == \"test-Item\"`]")
     @AndroidFindBy(xpath = "(//android.view.ViewGroup[@content-desc=\"test-Item\"])")
     private List<WebElement> products;
 
+    @iOSXCUITFindBy(iOSClassChain = "**/XCUIElementTypeOther[`name == \"test-ADD TO CART\"`]")
     @AndroidFindBy(xpath = "(//android.view.ViewGroup[@content-desc=\"test-ADD TO CART\"])")
     private List<WebElement> addToCrtButtons;
 
+    @iOSXCUITFindBy(accessibility = "test-REMOVE")
     @AndroidFindBy(accessibility = "test-REMOVE")
     private List<WebElement> removeButtons;
 

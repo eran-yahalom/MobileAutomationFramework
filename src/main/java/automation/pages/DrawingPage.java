@@ -5,6 +5,7 @@ import automation.utils.DrawingUtils;
 import com.google.inject.Inject;
 import io.appium.java_client.AppiumDriver;
 import io.appium.java_client.pagefactory.AndroidFindBy;
+import io.appium.java_client.pagefactory.iOSXCUITFindBy;
 import lombok.extern.log4j.Log4j2;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
@@ -17,10 +18,12 @@ import java.time.Duration;
 public class DrawingPage extends BasePage {
 
     // כפתור השמירה הנייטיבי בתחתית המסך
+    @iOSXCUITFindBy(accessibility = "test-SAVE")
     @AndroidFindBy(accessibility = "test-SAVE")
     private WebElement saveButton;
 
     // כפתור הניקוי הנייטיבי בתחתית המסך
+    @iOSXCUITFindBy(accessibility = "test-CLEAR")
     @AndroidFindBy(accessibility = "test-CLEAR")
     private WebElement clearButton;
 

@@ -3,15 +3,18 @@ package automation.pages;
 import com.google.inject.Inject;
 import io.appium.java_client.AppiumDriver;
 import io.appium.java_client.pagefactory.AndroidFindBy;
+import io.appium.java_client.pagefactory.iOSXCUITFindBy;
 import lombok.extern.log4j.Log4j2;
 import org.openqa.selenium.WebElement;
 
 @Log4j2
 public class CheckoutInformationPage extends BasePage {
 
+    @iOSXCUITFindBy(accessibility = "test-First Name")
     @AndroidFindBy(accessibility = "test-First Name")
     private WebElement firstName;
 
+    @iOSXCUITFindBy(accessibility = "test-Last Name")
     @AndroidFindBy(accessibility = "test-Last Name")
     private WebElement lastName;
 
@@ -27,15 +30,18 @@ public class CheckoutInformationPage extends BasePage {
     @AndroidFindBy(accessibility = "State/Region input field")
     private WebElement stateRegionField;
 
+    @iOSXCUITFindBy(accessibility = "test-Zip/Postal Code")
     @AndroidFindBy(accessibility = "test-Zip/Postal Code")
     private WebElement zipCodeField;
 
     @AndroidFindBy(accessibility = "Country* input field")
     private WebElement countryField;
 
+    @iOSXCUITFindBy(accessibility = "test-CONTINUE")
     @AndroidFindBy(accessibility = "test-CONTINUE")
     private WebElement continueButton;
 
+    @iOSXCUITFindBy(accessibility = "test-CANCEL")
     @AndroidFindBy(accessibility = "test-CANCEL")
     private WebElement cancelButton;
 

@@ -87,27 +87,58 @@ public abstract class BasePage {
     /**
      * גלילה עד לטקסט מסוים - מותאם דינמית גם לאנדרואיד וגם ל-iOS
      */
-    protected void scrollToText(String text) {
-        String platform = System.getProperty("platform", "android");
+//    protected void scrollToText(String text) {
+//        String platform = System.getProperty("platform", "android");
+//
+//        if (platform.equalsIgnoreCase("ios")) {
+//            try {
+//                Map<String, Object> args = new HashMap<>();
+//                args.put("predicateString", "label == '" + text + "' OR value == '" + text + "'");
+//                args.put("direction", "down");
+//                driver.executeScript("mobile: scroll", args);
+//                log.info("Scrolled down to iOS text: {}", text);
+//            } catch (Exception e) {
+//                log.error("Failed to scroll to iOS text: {}. Error: {}", text, e.getMessage());
+//            }
+//        } else {
+//            driver.findElement(AppiumBy.androidUIAutomator(
+//                    "new UiScrollable(new UiSelector().scrollable(true))" +
+//                            ".scrollIntoView(new UiSelector().text(\"" + text + "\"))"));
+//        }
+//    }
 
-        if (platform.equalsIgnoreCase("ios")) {
+    protected void scrollToText(String text) {
+        // 1. זיהוי דינמי ומאובטח לפי סוג הדרייבר שרץ בפועל
+        if (driver instanceof io.appium.java_client.ios.IOSDriver) {
             try {
+                log.info("Attempting to scroll directly to text: '{}' on iOS", text);
+
                 Map<String, Object> args = new HashMap<>();
-                args.put("predicateString", "label == '" + text + "' OR value == '" + text + "'");
+                // ה-Predicate אומר לדרייבר של אפל למקם בדיוק את הרכיב עם הטקסט הזה
+                args.put("predicateString", "label == '" + text + "' OR value == '" + text + "' OR name == '" + text + "'");
                 args.put("direction", "down");
+
                 driver.executeScript("mobile: scroll", args);
-                log.info("Scrolled down to iOS text: {}", text);
+                log.info("Successfully scrolled to iOS text: {}", text);
             } catch (Exception e) {
-                log.error("Failed to scroll to iOS text: {}. Error: {}", text, e.getMessage());
+                // ב-iOS, אם האלמנט כבר גלוי לחלוטין על המסך, ה-Script עלול לזרוק חריגה.
+                // אנחנו תופסים אותה כאן וממשיכים הלאה כדי לא להכשיל את הטסט סתם.
+                log.warn("iOS scroll finished (element might already be visible or reached end of page): {}", e.getMessage());
             }
-        } else {
-            driver.findElement(AppiumBy.androidUIAutomator(
-                    "new UiScrollable(new UiSelector().scrollable(true))" +
-                            ".scrollIntoView(new UiSelector().text(\"" + text + "\"))"));
+
+        } else if (driver instanceof io.appium.java_client.android.AndroidDriver) {
+            // 2. באנדרואיד: שימוש במנגנון ה-UiScrollable המוכר
+            try {
+                driver.findElement(AppiumBy.androidUIAutomator(
+                        "new UiScrollable(new UiSelector().scrollable(true))" +
+                                ".scrollIntoView(new UiSelector().text(\"" + text + "\"))"));
+                log.info("Android UiScrollable successfully located text: {}", text);
+            } catch (Exception e) {
+                log.error("Android failed to scroll to text: {}. Error: {}", text, e.getMessage());
+                throw e;
+            }
         }
     }
-
-
     /**
      * גלילה למטה עד שהאלמנט המבוקש הופך לגלוי ובר-קליק על המסך.
      * מונע קריסות של תהליך ה-Instrumentation באנדרואיד.
