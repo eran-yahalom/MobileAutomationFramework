@@ -5,6 +5,7 @@ import com.google.inject.Inject;
 import io.appium.java_client.AppiumBy;
 import io.appium.java_client.AppiumDriver;
 import io.appium.java_client.pagefactory.AndroidFindBy;
+import io.appium.java_client.pagefactory.iOSXCUITFindBy;
 import lombok.extern.log4j.Log4j2;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
@@ -29,9 +30,11 @@ public class ProductPage extends BasePage {
     @AndroidFindBy(xpath = "//android.view.ViewGroup[contains(@content-desc, 'circle')]")
     private List<WebElement> colorCircles1;
 
+    @iOSXCUITFindBy(accessibility = "test-ADD TO CART")
     @AndroidFindBy(accessibility = "test-ADD TO CART")
     private WebElement addToCartButton;
 
+    @iOSXCUITFindBy(accessibility = "test-REMOVE")
     @AndroidFindBy(accessibility = "test-REMOVE")
     private WebElement removeButton;
 
@@ -47,6 +50,7 @@ public class ProductPage extends BasePage {
     @AndroidFindBy(accessibility = "product description")
     private WebElement productDescription;
 
+    @iOSXCUITFindBy(iOSClassChain = "**/XCUIElementTypeOther[`name CONTAINS 'BACK TO PRODUCTS'`][15]")
     @AndroidFindBy(accessibility = "test-BACK TO PRODUCTS")
     private WebElement backToProductsButton;
 

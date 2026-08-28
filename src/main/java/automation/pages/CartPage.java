@@ -237,7 +237,7 @@ public class CartPage extends BasePage {
     }
 
     public boolean isProductInCart(String productName) {
-        return Utils.isRequestedProductInCart(driver, productName, AppiumBy.xpath("//android.view.ViewGroup[@content-desc=\"test-Description\"]/android.widget.TextView[1]"));
+        return Utils.isRequestedProductInCart(driver, productsNames, productName);
     }
 
     public int countCartItemsWithExactScroll(int numberOfItems) {

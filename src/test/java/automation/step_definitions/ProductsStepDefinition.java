@@ -278,17 +278,17 @@ public class ProductsStepDefinition {
 
     @Then("user adds product {string} from toggle page to cart")
     public void addProductFromToggleToCart(String productName) {
-        Assert.assertTrue(togglePageProvider.get().clickOnAddProductToCart(productName, 0), "Cant add product from toggle to cart");
+        Assert.assertTrue(togglePageProvider.get().clickOnProductPlusButtonFromTogglePage(productName, 0), "Cant add product from toggle to cart");
     }
 
     @Then("user adds product {string} from products page to cart")
     public void addProductFromProductsPageToCart(String productName) {
-        Assert.assertTrue(togglePageProvider.get().clickOnAddProductToCart(productName, 1), "Cant add product from toggle to cart");
+        Assert.assertTrue(togglePageProvider.get().clickOnAddToCartButtonFromProductsPage(productName, 1), "Cant add product from toggle to cart");
     }
 
     @Then("user removes product {string} from toggle page to cart")
     public void removeProductFromToggleToCart(String productName) {
-        Assert.assertTrue(togglePageProvider.get().clickOnRemoveProductFromCart(productName), "Cant add product from toggle to cart");
+        Assert.assertTrue(togglePageProvider.get().clickOnProductPlusButtonFromTogglePage(productName, 0), "Cant add product from toggle to cart");
     }
 
     @And("user sees the toggle page")

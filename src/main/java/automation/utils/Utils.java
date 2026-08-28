@@ -359,16 +359,20 @@ public class Utils {
         return new ArrayList<>(uniqueNames);
     }
 
-    public static boolean isRequestedProductInCart(AppiumDriver driver, String productName, By itemTitleLocator) {
+    public static boolean isRequestedProductInCart(AppiumDriver driver, List<WebElement> cartProductNames,String productName) {
         By footerLocator = AppiumBy.xpath("//android.widget.TextView[contains(@text, 'Sauce Labs. All Rights Reserved.')]");
         int maxAttempts = 10;
 
+    //    By itemTitleLocator = AppiumBy.xpath("//android.view.ViewGroup[@content-desc=\"test-Description\"]/android.widget.TextView[1]");
+
         for (int i = 0; i < maxAttempts; i++) {
             // 1. הבאת כל האלמנטים שגלויים על המסך כרגע
-            List<WebElement> visibleElements = driver.findElements(itemTitleLocator);
+
+//            List<WebElement> visibleElements = driver.findElements(itemTitleLocator);
+
 
             // 2. לולאת השוואה (Compare Loop) - אם נמצא, נעצור מיד ונחזיר true
-            for (WebElement element : visibleElements) {
+            for (WebElement element : cartProductNames) {
                 try {
                     if (element.getText().trim().equalsIgnoreCase(productName.trim())) {
                         return true;

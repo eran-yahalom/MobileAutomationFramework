@@ -50,7 +50,7 @@ public class HeaderComponent extends BaseComponent {
     @AndroidFindBy(uiAutomator = "new UiSelector().text(\"Price (low to high)\")")
     private WebElement priceAscSortOption;
 
-    @iOSXCUITFindBy(accessibility = "Price (high to low)\"")
+    @iOSXCUITFindBy(accessibility = "Price (high to low)")
     @AndroidFindBy(uiAutomator = "new UiSelector().text(\"Price (high to low)\")")
     private WebElement priceDescSortOption;
 

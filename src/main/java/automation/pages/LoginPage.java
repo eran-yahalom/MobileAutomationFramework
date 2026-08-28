@@ -44,9 +44,11 @@ public class LoginPage extends BasePage {
     @iOSXCUITFindBy(accessibility = "test-locked_out_user")
     private WebElement lockedOutUserLink;
 
+    @iOSXCUITFindBy(accessibility = "test-standard_user")
     @AndroidFindBy(uiAutomator = "new UiSelector().text(\"standard_user\")")
     private WebElement standardUserLink;
 
+    @iOSXCUITFindBy(accessibility = "test-problem_user")
     @AndroidFindBy(uiAutomator = "new UiSelector().text(\"problem_user\")")
     private WebElement problemUserLink;
 
