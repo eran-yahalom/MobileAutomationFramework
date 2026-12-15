@@ -32,10 +32,6 @@ public class LoginPage extends BasePage {
     @AndroidFindBy(uiAutomator = "new UiSelector().text(\"Sorry, this user has been locked out.\")")
     private WebElement lockedOutErrorMessage;
 
-//    @AndroidFindBy(uiAutomator = "new UiSelector().text(\"Username and password do not match any user in this service.\")")
-//    @iOSXCUITFindBy(accessibility = "test-Error message")
-//    private WebElement loginErrorMessage;
-
     @iOSXCUITFindBy(accessibility = "test-Error message")
     @AndroidFindBy(xpath = "//android.view.ViewGroup[@content-desc=\"test-Error message\"]/android.widget.TextView")
     private WebElement genericErrorMessage;

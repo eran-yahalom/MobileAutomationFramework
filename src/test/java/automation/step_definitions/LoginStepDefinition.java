@@ -58,8 +58,6 @@ public class LoginStepDefinition {
 
     @And("user is successfully logged in")
     public void userIsSuccessfullyLoggedIn() {
-//        Assert.assertTrue(headerComponentProvider.get().clickOnMenuButton());
-//        Assert.assertTrue(menuComponentProvider.get().clickOnMenuItem("log in"));
         Assert.assertTrue(loginPageProvider.get().enterUserName(EnvManager.get().getUsername()));
         Assert.assertTrue(loginPageProvider.get().enterPassWord(EnvManager.get().getPassword()));
         Assert.assertTrue(loginPageProvider.get().clickLoginButton());
@@ -123,10 +121,8 @@ public class LoginStepDefinition {
 
     @And("user see the correct error message for {string} scenario")
     public void userSeeTheCorrectErrorMessageForScenario(String scenario) {
-        // מפעיל את המתודה, שמריצה את הלמבדה מתוך המפה ומחזירה boolean
         boolean isErrorMessageCorrect = loginPageProvider.get().checkLoginErrorScenario(scenario);
 
-        // וולידציה של הטסט
         Assert.assertTrue(isErrorMessageCorrect,
                 String.format("The error message displayed for scenario '%s' is incorrect!", scenario));
     }

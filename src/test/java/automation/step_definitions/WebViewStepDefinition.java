@@ -22,8 +22,8 @@ public class WebViewStepDefinition {
         this.webViewPageProvider = webViewPageProvider;
     }
 
-    @When("user enters a valid URL: {string}")
-    public void enterValidURL(String URL) {
+    @When("user enters a URL: {string}")
+    public void enterAURL(String URL) {
         Assert.assertTrue(webViewPageProvider.get().enterURL(URL),
                 "Cant enter valid URL");
     }
@@ -39,4 +39,17 @@ public class WebViewStepDefinition {
         Assert.assertTrue(webViewPageProvider.get().isGoogleHeaderVisible(),
                 "We cant see google logo");
     }
+
+    @Then("user should see the invalid site error message")
+    public void isIncorrectSiteErrorTextVisible() {
+        Assert.assertTrue(webViewPageProvider.get().isIncorrectSiteErrorVisible(),
+                "Cant see invalid site error message");
+    }
+
+    @Then("user is in webview page")
+    public void isWebViewPageVisible() {
+        Assert.assertTrue(webViewPageProvider.get().isWebPageHeaderVisible(),
+                "WebView page will not open");
+    }
 }
+

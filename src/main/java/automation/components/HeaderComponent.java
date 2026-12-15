@@ -1,16 +1,12 @@
 package automation.components;
 
-import io.appium.java_client.AppiumBy;
 import io.appium.java_client.AppiumDriver;
-import io.appium.java_client.android.AndroidDriver;
 import io.appium.java_client.pagefactory.AndroidFindBy;
 import io.appium.java_client.pagefactory.iOSXCUITFindBy;
 import io.cucumber.guice.ScenarioScoped;
 import jakarta.inject.Inject;
 import lombok.extern.log4j.Log4j2;
-import org.openqa.selenium.Point;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.remote.RemoteWebElement;
 
 import java.util.Map;
 
@@ -81,11 +77,7 @@ public class HeaderComponent extends BaseComponent {
                 menuButton.click();
             } else {
                 log.info("Executing native Apple tap for Menu Button...");
-
-                // 1. שליפת ה-ID הנייטיבי של כפתור התפריט
                 String elementId = ((org.openqa.selenium.remote.RemoteWebElement) menuButton).getId();
-
-                // 2. הרצת הטאפ ישירות על מרכז ה-ID של הרכיב (0,0 ממרכזו)
                 driver.executeScript("mobile: tap", Map.of(
                         "elementId", elementId,
                         "x", 10,
@@ -110,16 +102,11 @@ public class HeaderComponent extends BaseComponent {
             if (driver instanceof io.appium.java_client.android.AndroidDriver) {
                 cartButton.click();
             } else {
-                // שליפת מימדי המסך של ה-iPhone הנוכחי
                 org.openqa.selenium.Dimension screenSize = driver.manage().window().getSize();
-
-                // חישוב נקודה קבועה בתוך אזור העגלה (למשל: 88% מהרוחב, ו-65 פיקסלים מלמעלה)
                 int clickX = (int) (screenSize.getWidth() * 0.88);
                 int clickY = 65;
 
                 System.out.println("Clicking absolute screen coordinates: X=" + clickX + ", Y=" + clickY);
-
-                // לחיצה ישירה על קורדינטת המסך בלי לערב שום אלמנט בעייתי
                 driver.executeScript("mobile: tap", Map.of(
                         "x", clickX,
                         "y", clickY

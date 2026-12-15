@@ -19,18 +19,17 @@
             <class name="automation.launchers.ProductsLauncher"/>
 
 
-
-
         </classes>
     </test>
 
-    <!--    <test name="Emulator 5556 Tests">-->
-    <!--        <parameter name="xmlUdid" value="emulator-5556" />-->
-    <!--        <parameter name="xmlSystemPort" value="8201" />-->
-    <!--        <classes>-->
-    <!--            <class name="automation.launchers.DrawingLauncher"/>-->
-    <!--            <class name="automation.launchers.ProductsLauncher"/>-->
-    <!--        </classes>-->
-    <!--    </test>-->
+    <test name="iPhone 17 Simulator Tests">
+        <parameter name="xmlUdid" value="A61883F1-D2C5-46E0-99E6-462DF145AC38"/>
+        <parameter name="xmlSystemPort" value="8201"/>
+        <classes>
+                        <class name="automation.launchers.DrawingLauncher"/>
+                        <class name="automation.launchers.ProductsLauncher"/>
+            <class name="automation.launchers.LoginLauncher"/>
+        </classes>
+    </test>
 
 </suite>

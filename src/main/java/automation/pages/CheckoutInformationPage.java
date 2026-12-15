@@ -54,14 +54,13 @@ public class CheckoutInformationPage extends BasePage {
         return enterDetails(firstName, fName);
     }
 
-    public boolean enterLastName(String lName){
+    public boolean enterLastName(String lName) {
         return enterDetails(lastName, lName);
     }
 
     public boolean enterAddressLine1(String addressLine1) {
         return enterDetails(addressLine1Field, addressLine1);
     }
-
 
 
     public boolean enterAddressLine2(String addressLine2) {

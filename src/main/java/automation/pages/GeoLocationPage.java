@@ -58,10 +58,7 @@ public class GeoLocationPage extends BasePage {
 
     public boolean clickOnThisLink() {
         try {
-            System.out.println("Executing global Android intent to open external browser...");
-
-            // במקום להילחם בלחיצה הפיזית או ב-driver.get השבור,
-            // אנחנו פותחים את הקישור הנדרש ישירות בדפדפן של המכשיר
+            log.info("Executing global Android intent to open external browser...");
             String targetUrl = "https://appium.io/docs/en/commands/session/geolocation/set-geolocation/";
 
             driver.executeScript("mobile: startActivity", ImmutableMap.of(

@@ -8,9 +8,6 @@ import org.openqa.selenium.WebElement;
 @Slf4j
 public class AndroidSystemHandler {
 
-    // ==============================
-    // pop up handling (system/regular)
-    // ==============================
     public static void closeAlert(AppiumDriver driver) {
         try {
             WebElement button = driver.findElement(By.id("android:id/button2"));

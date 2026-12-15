@@ -1,7 +1,7 @@
 package automation.hooks;
 
-import automation.utils.AllureUtils;
 import automation.drivers.DriverManager;
+import automation.utils.AllureUtils;
 import com.google.inject.Inject;
 import io.appium.java_client.AppiumDriver;
 import io.cucumber.java.After;
@@ -15,7 +15,6 @@ public class Hooks {
 
     @Inject
     public Hooks(AppiumDriver driver) {
-        // Guice מזריק כאן אוטומטית את מופע הדרייבר המתאים (Android או iOS) הייחודי לטרד הנוכחי
         this.driver = driver;
     }
 
@@ -27,7 +26,6 @@ public class Hooks {
     @After
     public void tearDown(Scenario scenario) {
         try {
-            // 1. צילום מסך והפקת לוגים רק במידה והטסט נכשל והדרייבר פעיל
             if (scenario.isFailed() && driver != null) {
                 try {
                     String screenshotName = "Failure Screenshot - " + scenario.getName();
@@ -39,7 +37,6 @@ public class Hooks {
                 }
             }
         } finally {
-            // 2. שחרור הפורט (8200) וסגירת הסשן בצורה אקטיבית והרמטית
             if (driver != null) {
                 try {
                     log.info("[DRIVER] Actively quitting current session to free system ports...");
@@ -49,7 +46,6 @@ public class Hooks {
                 }
             }
 
-            // 3. איפוס סופי של משתני ה-ThreadLocal וה-Memory בפרוורק שלך
             log.info("Tearing down driver and cleaning ThreadLocal variables...");
             DriverManager.quitDriver();
         }

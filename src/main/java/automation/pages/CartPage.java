@@ -71,13 +71,11 @@ public class CartPage extends BasePage {
                 return true;
             }
 
-            // 4. אם זה לא המוצר, ולא הגענו לפריט האחרון - גוללים קצת למטה כדי להביא את הבא בתור
             if (i < numberOfItems - 1) {
                 driver.findElement(AppiumBy.androidUIAutomator(
                         "new UiScrollable(new UiSelector().scrollable(true)).scrollForward(25)"
                 ));
 
-                // המתנה קצרה לרענון ה-DOM
                 try {
                     Thread.sleep(500);
                 } catch (InterruptedException e) {
@@ -115,87 +113,41 @@ public class CartPage extends BasePage {
         }
     }
 
-//    public boolean removeAllProductsWithScroll() {
-//        boolean canScrollMore = true;
-//
-//        while (canScrollMore) {
-//            List<WebElement> removeButtons = driver.findElements(AppiumBy.accessibilityId("test-REMOVE"));
-//
-//            if (!removeButtons.isEmpty()) {
-//                int itemsToRemove = removeButtons.size();
-//                for (int i = 0; i < itemsToRemove; i++) {
-//                    try {
-//                        driver.findElement(AppiumBy.accessibilityId("test-REMOVE")).click();
-//                        Thread.sleep(300);
-//                    } catch (Exception e) {
-//                        log.info("Moving passed a removed item or an off-screen element, will try next one...");
-//                    }
-//                }
-//            }
-//
-//            try {
-//                driver.findElement(AppiumBy.androidUIAutomator(
-//                        "new UiScrollable(new UiSelector().scrollable(true)).scrollForward()"
-//                ));
-//            } catch (Exception e) {
-//                canScrollMore = false;
-//            }
-//        }
-//
-//        boolean isCartEmpty = driver.findElements(AppiumBy.accessibilityId("test-REMOVE")).isEmpty();
-//        log.info("All items removed successfully: {}", isCartEmpty);
-//
-//        return isCartEmpty;
-//    }
-
-
     public boolean removeAllProductsWithScroll() {
         log.info("Starting to remove all products from the cart...");
         boolean keepChecking = true;
 
         while (keepChecking) {
-            // 1. שליפת כפתורי ה-REMOVE שגלויים כרגע על המסך
             List<WebElement> visibleRemoveButtons = driver.findElements(AppiumBy.accessibilityId("test-REMOVE"));
 
-            // 2. כל עוד יש כפתורים על המסך, נמחק תמיד את הכפתור הראשון (הוא תמיד קיים באינדקס 0)
             while (!visibleRemoveButtons.isEmpty()) {
                 try {
                     log.info("Removing an item from the cart...");
                     visibleRemoveButtons.get(0).click();
-
-                    // המתנה קצרצרה לריענון ה-DOM הדינמי לאחר מחיקת פריט
                     delayForMobileDomRefresh();
                 } catch (Exception e) {
                     log.warn("Failed to click remove button, refreshing list. Message: {}", e.getMessage());
                 }
-                // עדכון רשימת הכפתורים שנותרו על המסך
                 visibleRemoveButtons = driver.findElements(AppiumBy.accessibilityId("test-REMOVE"));
             }
 
-            // 3. אחרי שניקינו את כל מה שגלוי, ננסה לגלול קצת למטה כדי לראות אם יש עוד פריטים
             log.info("No more visible remove buttons, attempting to scroll down for hidden items...");
             boolean didScroll = scrollDownUIAutomator();
 
-            // אם הגלילה נכשלה (הגענו לסוף המסך) ואין יותר כפתורי REMOVE, אפשר לסיים את הלולאה
             if (!didScroll && driver.findElements(AppiumBy.accessibilityId("test-REMOVE")).isEmpty()) {
                 log.info("Reached the bottom of the cart screen.");
                 keepChecking = false;
             }
         }
 
-        // 4. וולידציה סופית: מוודאים שהעגלה אכן ריקה לחלוטין
         boolean isCartEmpty = driver.findElements(AppiumBy.accessibilityId("test-REMOVE")).isEmpty();
         log.info("All items removed successfully: {}", isCartEmpty);
 
         return isCartEmpty;
     }
 
-    /**
-     * מתודת עזר לביצוע גלילה חכמה באנדרואיד שמחזירה האם הגלילה פיזית הצליחה או הגיעה לסוף
-     */
     private boolean scrollDownUIAutomator() {
         try {
-            // שימוש ב-UiScrollable בצורה נכונה שמחזירה ערך בוליאני למערכת
             String scrollCommand = "new UiScrollable(new UiSelector().scrollable(true)).scrollForward()";
             Object result = driver.executeScript("mobile: androiduiAutomator", Map.of("expression", scrollCommand));
             return result instanceof Boolean && (Boolean) result;
@@ -222,6 +174,44 @@ public class CartPage extends BasePage {
             return Double.parseDouble(numberOnly);
         } catch (Exception e) {
             log.info("Failed to parse total price: {}", e.getMessage());
+            return 0.0;
+        }
+    }
+
+    public double sumAllPrices(List<WebElement> prices) {
+        double sum = 0;
+        try {
+            if (prices == null || prices.isEmpty()) {
+                return 0.0;
+            }
+            for (WebElement price : prices) {
+                String p = price.getText().replaceAll("[^0-9.]", "");
+                if (p.isBlank()) {
+                    return 0.0;
+                }
+                sum += Double.parseDouble(p);
+            }
+        } catch (Exception e) {
+            log.error("");
+            return 0.0;
+        }
+        return sum;
+    }
+
+    public double getMaxPrice(List<WebElement> prices) {
+        List<Double> sPrices = new ArrayList<>();
+        try {
+
+            if (prices == null || prices.isEmpty()) {
+                return 0.0;
+            }
+            for (WebElement price : prices) {
+                sPrices.add(Double.parseDouble(price.getText().replaceAll("[^0-9]", "")));
+            }
+            return Collections.max(sPrices);
+
+
+        } catch (Exception e) {
             return 0.0;
         }
     }

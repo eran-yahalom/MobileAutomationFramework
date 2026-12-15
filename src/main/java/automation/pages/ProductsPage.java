@@ -60,6 +60,25 @@ public class ProductsPage extends BasePage {
         return getText(productsHeaderContainer).equals(ConfigurationsUtils.readProperty("productsPageHeader"));
     }
 
+    public boolean addProductToCart(String productName) {
+        try {
+            if (productItems.isEmpty()) {
+                return false;
+            }
+            for (WebElement product : productItems) {
+                String pName = product.findElement(AppiumBy.iOSClassChain("**/XCUIElementTypeStaticText[`name == 'test-Item title'`]")).getText();
+                WebElement button = product.findElement(AppiumBy.iOSClassChain("**/XCUIElementTypeOther[`name == \"test-ADD TO CART\"`]"));
+                if (pName.equals(productName)) {
+                    button.click();
+                    return true;
+                }
+            }
+        } catch (Exception e) {
+            return false;
+        }
+        return false;
+    }
+
     public boolean selectProductByName(String productName) {
         for (int i = 0; i < productNames.size(); i++) {
             String itemNameLowerCase = getText(productNames.get(i)).toLowerCase();

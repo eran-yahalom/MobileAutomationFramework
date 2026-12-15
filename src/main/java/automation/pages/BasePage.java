@@ -7,9 +7,7 @@ import io.appium.java_client.ios.IOSDriver;
 import io.appium.java_client.pagefactory.AppiumFieldDecorator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
-import org.openqa.selenium.OutputType;
-import org.openqa.selenium.TakesScreenshot;
-import org.openqa.selenium.WebElement;
+import org.openqa.selenium.*;
 import org.openqa.selenium.interactions.PointerInput;
 import org.openqa.selenium.interactions.Sequence;
 import org.openqa.selenium.support.PageFactory;
@@ -22,6 +20,7 @@ import java.time.Duration;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 @Slf4j
 public abstract class BasePage {
@@ -42,9 +41,6 @@ public abstract class BasePage {
         return platform.equalsIgnoreCase("android");
     }
 
-    /**
-     * מחזירה אמת אם הדרייבר הנוכחי של הטרד מריץ iOS
-     */
     public boolean isIOS() {
         if (driver instanceof IOSDriver) {
             return true;
@@ -84,74 +80,47 @@ public abstract class BasePage {
         }
     }
 
-    /**
-     * גלילה עד לטקסט מסוים - מותאם דינמית גם לאנדרואיד וגם ל-iOS
-     */
-//    protected void scrollToText(String text) {
-//        String platform = System.getProperty("platform", "android");
-//
-//        if (platform.equalsIgnoreCase("ios")) {
-//            try {
-//                Map<String, Object> args = new HashMap<>();
-//                args.put("predicateString", "label == '" + text + "' OR value == '" + text + "'");
-//                args.put("direction", "down");
-//                driver.executeScript("mobile: scroll", args);
-//                log.info("Scrolled down to iOS text: {}", text);
-//            } catch (Exception e) {
-//                log.error("Failed to scroll to iOS text: {}. Error: {}", text, e.getMessage());
-//            }
-//        } else {
-//            driver.findElement(AppiumBy.androidUIAutomator(
-//                    "new UiScrollable(new UiSelector().scrollable(true))" +
-//                            ".scrollIntoView(new UiSelector().text(\"" + text + "\"))"));
-//        }
-//    }
-
-    protected void scrollToText(String text) {
-        // 1. זיהוי דינמי ומאובטח לפי סוג הדרייבר שרץ בפועל
+    public boolean scrollToText(String text) {
         if (driver instanceof io.appium.java_client.ios.IOSDriver) {
             try {
                 log.info("Attempting to scroll directly to text: '{}' on iOS", text);
 
                 Map<String, Object> args = new HashMap<>();
-                // ה-Predicate אומר לדרייבר של אפל למקם בדיוק את הרכיב עם הטקסט הזה
+                // NSPredicate string לחיפוש האלמנט
                 args.put("predicateString", "label == '" + text + "' OR value == '" + text + "' OR name == '" + text + "'");
                 args.put("direction", "down");
 
                 driver.executeScript("mobile: scroll", args);
                 log.info("Successfully scrolled to iOS text: {}", text);
+                return true;
             } catch (Exception e) {
-                // ב-iOS, אם האלמנט כבר גלוי לחלוטין על המסך, ה-Script עלול לזרוק חריגה.
-                // אנחנו תופסים אותה כאן וממשיכים הלאה כדי לא להכשיל את הטסט סתם.
-                log.warn("iOS scroll finished (element might already be visible or reached end of page): {}", e.getMessage());
+                log.warn("iOS scroll finished or failed for text '{}': {}", text, e.getMessage());
+                return false;
             }
 
         } else if (driver instanceof io.appium.java_client.android.AndroidDriver) {
-            // 2. באנדרואיד: שימוש במנגנון ה-UiScrollable המוכר
             try {
+                log.info("Attempting to scroll to text: '{}' on Android", text);
                 driver.findElement(AppiumBy.androidUIAutomator(
                         "new UiScrollable(new UiSelector().scrollable(true))" +
                                 ".scrollIntoView(new UiSelector().text(\"" + text + "\"))"));
                 log.info("Android UiScrollable successfully located text: {}", text);
+                return true;
             } catch (Exception e) {
                 log.error("Android failed to scroll to text: {}. Error: {}", text, e.getMessage());
-                throw e;
+                return false;
             }
         }
+
+        log.error("Driver is neither AndroidDriver nor IOSDriver");
+        return false;
     }
-    /**
-     * גלילה למטה עד שהאלמנט המבוקש הופך לגלוי ובר-קליק על המסך.
-     * מונע קריסות של תהליך ה-Instrumentation באנדרואיד.
-     * * @param element האלמנט אליו נרצה להגיע
-     * @param elementText הטקסט המופיע על האלמנט או ה-accessibility id שלו (עבור אנדרואיד)
-     * @return true אם האלמנט נמצא וגלוי
-     */
+
     protected boolean scrollToElement(WebElement element, String elementText) {
         int maxScrollAttempts = 6;
 
         if (isAndroid()) {
             try {
-                // שימוש במנוע הנייטיבי של אנדרואיד - הכי מהיר והכי בטוח מפני קריסות
                 driver.findElement(AppiumBy.androidUIAutomator(
                         "new UiScrollable(new UiSelector().scrollable(true))" +
                                 ".scrollIntoView(new UiSelector().text(\"" + elementText + "\"))"));
@@ -161,7 +130,6 @@ public abstract class BasePage {
             }
         }
 
-        // מנגנון גלילה צעד-צעד בטוח (עבור iOS או כ-Fallback לאנדרואיד)
         for (int i = 0; i < maxScrollAttempts; i++) {
             try {
                 if (element.isDisplayed()) {
@@ -192,16 +160,11 @@ public abstract class BasePage {
         return false;
     }
 
-    /**
-     * גלילה חופשית למטה - מנגנון ה-W3C Actions שלך יעבוד מצוין בשתי הפלטפורמות,
-     * אך ב-iOS יש חלופה מהירה ואמינה בהרבה דרך סקריפט המערכת.
-     */
-    protected void scrollDown() {
+    public void scrollDown() {
         String platform = System.getProperty("platform", "android");
 
         if (platform.equalsIgnoreCase("ios")) {
             try {
-                // שימוש ב-put במקום add עבור ה-Map
                 Map<String, Object> args = new HashMap<>();
                 args.put("direction", "down");
                 driver.executeScript("mobile: scroll", args);
@@ -214,9 +177,6 @@ public abstract class BasePage {
         }
     }
 
-    /**
-     * מנגנון הגלילה המקורי מבוסס ה-W3C Actions שכתבת
-     */
     private void executeW3CScroll() {
         int height = driver.manage().window().getSize().getHeight();
         int width = driver.manage().window().getSize().getWidth();
@@ -282,5 +242,21 @@ public abstract class BasePage {
             Thread.currentThread().interrupt();
             log.error("Wait was interrupted: {}", e.getMessage());
         }
+    }
+
+    public boolean clickOnStaleElement(By locator) throws InterruptedException {
+        int retry = 3;
+        for (int index = 0; index <= retry; index++) {
+            try {
+                driver.findElement(locator).click();
+                return true;
+            } catch (StaleElementReferenceException | NoSuchElementException e) {
+                if (index == retry) {
+                    return false;
+                }
+                Thread.sleep(500);
+            }
+        }
+        return false;
     }
 }

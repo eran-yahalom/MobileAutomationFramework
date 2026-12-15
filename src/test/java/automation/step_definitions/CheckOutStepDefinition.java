@@ -79,30 +79,11 @@ public class CheckOutStepDefinition {
         List<UserDetailsData> UserData = JsonDataLoaderUtils.getSearchData(jsonFile);
         UserDetailsData scenario = UserData.get(index);
         Assert.assertNotNull(UserData, "Test scenarios should not be null");
+        Assert.assertTrue(scenario.getFirstName() != null && !scenario.getFirstName().isBlank());
 
         String firstName = scenario.getFirstName();
         String lastName = scenario.getLastName();
         String zipCode = scenario.getZipCode();
-
-//        String fullName = scenario.getFullName();
-//        String address = scenario.getAddress1();
-//        String city = scenario.getCity();
-//        String country = scenario.getCountry();
-//
-//        String expiryDate = scenario.getCardExpiry();
-//        String zipCode = scenario.getZipCode();
-//        String cardNumber = scenario.getCardNumber();
-//        String cvv = scenario.getCardCVV();
-
-//        ScenarioContext.save("fullName", fullName);
-//        ScenarioContext.save("address", address);
-//        ScenarioContext.save("city", city);
-//        ScenarioContext.save("country", country);
-//        ScenarioContext.save("expiryDate", expiryDate);
-//        ScenarioContext.save("zipCode", zipCode);
-//        ScenarioContext.save("cardNumber", cardNumber);
-//        ScenarioContext.save("cvv", cvv);
-
 
         Assert.assertTrue(checkoutPageProvider.get().enterFirstName(firstName),
                 "Failed to enter first name");
@@ -179,6 +160,5 @@ public class CheckOutStepDefinition {
         Assert.assertTrue(cartPageProvider.get().clickOnContinueShoppingButton(),
                 "Failed to click on continue shopping button");
     }
-
 }
 

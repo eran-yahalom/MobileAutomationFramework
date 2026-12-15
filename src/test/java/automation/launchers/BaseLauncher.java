@@ -1,22 +1,20 @@
 package automation.launchers;
 
+import automation.drivers.DriverManager;
+import automation.utils.RetryAnalyzer;
 import io.cucumber.testng.AbstractTestNGCucumberTests;
 import io.cucumber.testng.FeatureWrapper;
 import io.cucumber.testng.PickleWrapper;
 import lombok.extern.log4j.Log4j2;
-import org.testng.annotations.BeforeSuite;
 import org.testng.annotations.BeforeClass;
+import org.testng.annotations.BeforeSuite;
 import org.testng.annotations.Parameters;
 import org.testng.annotations.Test;
-import automation.utils.RetryAnalyzer;
-import automation.drivers.DriverManager;
 
 import java.io.File;
 
 @Log4j2
 public class BaseLauncher extends AbstractTestNGCucumberTests {
-
-    // משתנים לשמירת הגיבוי של הקונפיגורציה עבור מנגנון ה-Retry
     private String cachedUdid;
     private String cachedSystemPort;
 
@@ -48,7 +46,6 @@ public class BaseLauncher extends AbstractTestNGCucumberTests {
     public void runScenario(PickleWrapper pickle, FeatureWrapper cucumberFeature) {
         log.info(">>> Initializing Mobile Scenario: [{}]", pickle.getPickle().getName());
 
-        // פותר את בעיית ה-Retry: אם ה-ThreadLocal התנקה בטסט הקודם, נטען אותו מחדש מהגיבוי של הלאנצ'ר הנוכחי
         if (DriverManager.getUdid().equals("emulator-5554") && !this.cachedUdid.equals("emulator-5554")) {
             log.info("[RETRY PROTECTION] Re-caching device parameters for Thread ID: {}", Thread.currentThread().getId());
             DriverManager.setDeviceConfig(this.cachedUdid, this.cachedSystemPort);

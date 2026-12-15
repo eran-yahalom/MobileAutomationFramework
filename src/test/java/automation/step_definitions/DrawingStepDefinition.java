@@ -128,5 +128,4 @@ public class DrawingStepDefinition {
         Assert.assertNotEquals(latitudeBefore, latitudeAfter, "Latitude should be updated before starting observation");
         Assert.assertNotEquals(longitudeBefore, longitudeAfter, "Longitude should be updated before starting observation");
     }
-
 }

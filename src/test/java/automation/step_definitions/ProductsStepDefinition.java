@@ -49,7 +49,7 @@ public class ProductsStepDefinition {
                 "Failed to select product: " + productName);
     }
 
-    @Then("The user should see the correct price for the product {string}")
+    @Then("user should see the correct price for the product {string}")
     public void theUserShouldSeeTheCorrectPriceForTheProduct(String productName) {
         Assert.assertTrue(productsPageProvider.get().getProductPriceByName(productName),
                 "The price for product " + productName + " is incorrect or not visible");
@@ -73,7 +73,6 @@ public class ProductsStepDefinition {
         int totalCartItemCount = cartPageProvider.get().countAllCartProducts();
         ScenarioContext.save("expectedCartItemCount", totalCartItemCount);
     }
-
 
     @And("user counts number of items in product page")
     public void userCountsNumberOfItemsInProductPage() {
@@ -102,8 +101,6 @@ public class ProductsStepDefinition {
         int BadgeCount = Integer.parseInt(ScenarioContext.get("cartBadgeCount", String.class));
         Assert.assertEquals(cartItemsCount, BadgeCount, "Number of items in cart page does not match the cart badge count");
     }
-
-    @And("number of items in ca")
 
     @And("product {string} should be present in the cart")
     public void productShouldBePresentInTheCart(String productName) {
@@ -147,7 +144,6 @@ public class ProductsStepDefinition {
 
     @And("user removes all items from the cart")
     public void userRemovesAllItemsFromTheCart() {
-//        int currentCount = cartPageProvider.get().getTotalNumberOfItems();
         Assert.assertTrue(cartPageProvider.get().removeAllProductsWithScroll(),
                 "Failed to remove all items from the cart");
     }
@@ -192,7 +188,6 @@ public class ProductsStepDefinition {
 
     @And("calculate the total price of all products in the cart")
     public void calculateTheTotalPriceOfAllProductsInTheCartAndVerifyItDoesNotExceed() {
-        //  int currentCount = ScenarioContext.get("expectedCartItemCount", Integer.class);
         Double totalPrice = checkOutOverViewPageProvider.get().getTotalCartPriceWithScroll();
         ScenarioContext.save("expectedTotalPrice", totalPrice);
     }
@@ -207,7 +202,6 @@ public class ProductsStepDefinition {
     @And("checkout:information total price contains tax")
     public void checkoutOverViewTotalContainsTax() {
         String totalPrice = checkOutOverViewPageProvider.get().getTotalPrice();
-        //  Double itemTotal = ScenarioContext.get("expectedTotalPrice", Double.class);
         Double total = checkOutOverViewPageProvider.get().getTotalPriceWithTax();
         Assert.assertEquals(total.toString(), totalPrice, "Total price got tax");
     }

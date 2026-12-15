@@ -4,6 +4,9 @@ Feature: Products page
   Background:
     Given user is successfully logged in
 
+  Scenario: Add product to cart test
+    When user should see the correct price for the product "Sauce Labs Bike Light"
+
   Scenario: User deletes product from the cart
     When user selects product "Sauce Labs Bike Light" from the products list
     And user adds the product to the cart

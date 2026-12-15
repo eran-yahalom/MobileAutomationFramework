@@ -6,8 +6,8 @@ import org.testng.annotations.DataProvider;
 @CucumberOptions(
         features = "src/test/resources/features",
         glue = {
-                "automation.step_definitions", // כאן נמצאים הצעדים שלך
-                "automation.hooks"             // כאן נמצאים ה-Before/After
+                "automation.step_definitions",
+                "automation.hooks"
         },
         plugin = {
                 "pretty",
@@ -16,10 +16,8 @@ import org.testng.annotations.DataProvider;
         },
         tags = "@geoLocation"
 )
-public class GeoLocationsLauncher extends BaseLauncher{
+public class GeoLocationsLauncher extends BaseLauncher {
     @Override
-    // שינוי ל-true מאפשר הרצה מקבילית של Scenarios
-    // בזכות ה-ThreadLocal ב-DriverManager, כל טסט יקבל דרייבר משלו
     @DataProvider(parallel = false)
     public Object[][] scenarios() {
         return super.scenarios();

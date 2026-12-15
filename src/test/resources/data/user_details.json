@@ -12,18 +12,15 @@
     "cardCVV": 234
   },
   {
-    "query": "tcp",
-    "maxPrice": 1000.0,
-    "limit": 2
-  },
-  {
-    "query": "Health",
-    "maxPrice": 30.0,
-    "limit": 5
-  },
-  {
-    "query": "Jewelry",
-    "maxPrice": 500.0,
-    "limit": 1
+    "fullName": "min lov",
+    "address1": "ben hoz st 11",
+    "firstName": "op",
+    "lastName": "ni",
+    "city": "tel-aviv",
+    "zipCode": 33333,
+    "country": "Israel",
+    "cardNumber": 43443434343434,
+    "cardExpiry": "03/30",
+    "cardCVV": 234
   }
 ]

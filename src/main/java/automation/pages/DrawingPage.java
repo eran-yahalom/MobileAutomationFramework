@@ -17,12 +17,10 @@ import java.time.Duration;
 @Log4j2
 public class DrawingPage extends BasePage {
 
-    // כפתור השמירה הנייטיבי בתחתית המסך
     @iOSXCUITFindBy(accessibility = "test-SAVE")
     @AndroidFindBy(accessibility = "test-SAVE")
     private WebElement saveButton;
 
-    // כפתור הניקוי הנייטיבי בתחתית המסך
     @iOSXCUITFindBy(accessibility = "test-CLEAR")
     @AndroidFindBy(accessibility = "test-CLEAR")
     private WebElement clearButton;
@@ -40,9 +38,6 @@ public class DrawingPage extends BasePage {
         return click(clearButton);
     }
 
-    /**
-     * מצייר קו ישר במרכז פד הציור על בסיס אחוזי מסך דינמיים
-     */
     public boolean drow() {
         log.info("Starting to draw on the pad using screen percentages...");
         delayForMobileDomRefresh(); // מבטיח שהמסך יציב לחלוטין לפני הנגיעה הראשונה
@@ -51,9 +46,6 @@ public class DrawingPage extends BasePage {
         return true;
     }
 
-    /**
-     * מצייר חתימת X מושלמת בתוך גבולות הגזרה של הלוח הפיזי
-     */
     public boolean drowXSignature() {
         log.info("Drawing X signature using screen percentages...");
         delayForMobileDomRefresh();
@@ -62,22 +54,15 @@ public class DrawingPage extends BasePage {
         return true;
     }
 
-    /**
-     * מטפל בפופ-אפ אישור השמירה של אנדרואיד
-     */
     public boolean saveDrawingPopUp() {
         try {
-            // המתנה קצרה לפופ-אפ הדינמי של מערכת ההפעלה
             WebDriverWait shortWait = new WebDriverWait(driver, Duration.ofSeconds(3));
-
-            // מזהה ה-ID הסטנדרטי של כפתור אישור (OK) באנדרואיד
             By androidOkButton = By.id("android:id/button1");
 
             shortWait.until(ExpectedConditions.elementToBeClickable(androidOkButton)).click();
             log.info("Successfully clicked OK on drawing saved pop-up.");
             return true;
         } catch (Exception e) {
-            // במידה והלוקייטור הישיר נכשל, נשתמש במנגנון ה-Fallback המקורי שלך
             try {
                 AndroidSystemHandler.closeAlert(driver);
                 return true;

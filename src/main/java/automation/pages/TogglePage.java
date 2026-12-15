@@ -35,51 +35,12 @@ public class TogglePage extends BasePage {
         super(driver);
     }
 
-
-//    public boolean clickOnAddProductToCart(String productName,int buttonPosition) {
-//        for (int i = 0; i < 6; i++) {
-//            try {
-//                // XPath דינמי: מוצא את ה-ViewGroup שמכיל את שם המוצר המבוקש,
-//                // וצולל בתוכו ישירות ל-ViewGroup של כפתור הפלוס/עגלה
-//                String xpathExpression = String.format(
-//                        "//android.view.ViewGroup[@content-desc='test-Item' and .//android.widget.TextView[@text='%s']]" +
-//                                "//android.view.ViewGroup[@content-desc='test-ADD TO CART' or @content-desc='test-Drag Handle']",
-//                        productName
-//                );
-//
-//                List<WebElement> targetButtons = driver.findElements(AppiumBy.xpath(xpathExpression));
-//
-//                // אם נמצא כפתור מתאים על המסך - נקליק עליו ונסיים ברווח
-//                if (!targetButtons.isEmpty()) {
-//                    targetButtons.get(buttonPosition).click();
-//                    return true;
-//                }
-//            } catch (Exception e) {
-//                // הגנה בזמן תנועה/גלילה
-//            }
-//
-//            // אם המוצר לא נמצא במסך הנוכחי, נגלול קצת למטה וננסה שוב
-//            Utils.scrollUpALittle(driver); // (שים לב: אם המתודה גוללת למטה, השם שלה תקין. אם היא גוללת למעלה, וודא שאתה קורא ל-scrollDown)
-//
-//            try {
-//                Thread.sleep(500); // הפוגה קלה להתייצבות ה-DOM לאחר גלילה
-//            } catch (InterruptedException e) {
-//                Thread.currentThread().interrupt();
-//            }
-//        }
-//        return false;
-//    }
-
-
     public boolean clickOnAddToCartButtonFromProductsPage(String productName, int buttonPosition) {
         for (int i = 0; i < 6; i++) {
             try {
                 List<WebElement> targetButtons;
 
                 if (driver instanceof io.appium.java_client.ios.IOSDriver) {
-                    // Class Chain דינמי ל-iOS:
-                    // 1. מוצא קונטיינר מסוג test-Item שיש בתוכו StaticText עם שם המוצר
-                    // 2. צולל בתוכו ישירות לכל אלמנט שהשם שלו מכיל ADD TO CART
                     String xpathExpression = String.format(
                             "//XCUIElementTypeOther[@name='test-Item' and contains(@label, '%s')]//XCUIElementTypeOther[contains(@label, 'ADD TO CART')]",
                             productName
@@ -87,7 +48,6 @@ public class TogglePage extends BasePage {
 
                     targetButtons = driver.findElements(AppiumBy.xpath(xpathExpression));
                 } else {
-                    // אנדרואיד המקורי שלך
                     String xpathExpression = String.format(
                             "//android.view.ViewGroup[@content-desc='test-Item' and .//android.widget.TextView[@text='%s']]" +
                                     "//android.view.ViewGroup[@content-desc='test-ADD TO CART' or @content-desc='test-Drag Handle']",
@@ -96,12 +56,10 @@ public class TogglePage extends BasePage {
                     targetButtons = driver.findElements(AppiumBy.xpath(xpathExpression));
                 }
 
-                // אם נמצא כפתור מתאים על המסך - נקליק עליו ונסיים
                 if (targetButtons != null && !targetButtons.isEmpty()) {
                     log.info("Found product '{}', clicking add to cart button...", productName);
 
-                    if (driver instanceof io.appium.java_client.ios.IOSDriver) {
-                        // ב-iOS שימוש ב-Native Tap באמצעות elementId תמיד יציב ומדויק יותר בלחיצות בתוך רשימות
+                    if (isIOS()) {
                         targetButtons.get(buttonPosition + 1).click();
                     } else {
                         targetButtons.get(buttonPosition).click();
@@ -131,9 +89,6 @@ public class TogglePage extends BasePage {
                 List<WebElement> targetButtons;
 
                 if (driver instanceof io.appium.java_client.ios.IOSDriver) {
-                    // Class Chain דינמי ל-iOS:
-                    // 1. מוצא קונטיינר מסוג test-Item שיש בתוכו StaticText עם שם המוצר
-                    // 2. צולל בתוכו ישירות לכל אלמנט שהשם שלו מכיל ADD TO CART
                     String xpathExpression = String.format(
                             "//XCUIElementTypeOther[@name='test-Item' and contains(@label, '%s')]//XCUIElementTypeOther[contains(@label, '+') or contains(@label, '-')]",
                             productName

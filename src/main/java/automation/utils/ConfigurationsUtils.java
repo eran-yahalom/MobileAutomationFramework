@@ -29,9 +29,6 @@ public class ConfigurationsUtils {
         return prop.getProperty(key);
     }
 
-    /**
-     * קורא ערכים ספציפית מתוך קובץ ההגדרות הגלובלי (global.properties)
-     */
     public static String readGlobalProperty(String key) {
         Properties prop = new Properties();
         try {
