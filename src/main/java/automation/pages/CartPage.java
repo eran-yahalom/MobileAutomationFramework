@@ -7,6 +7,7 @@ import io.appium.java_client.AppiumDriver;
 import io.appium.java_client.pagefactory.AndroidFindBy;
 import io.appium.java_client.pagefactory.iOSXCUITFindBy;
 import lombok.extern.log4j.Log4j2;
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.PointerInput;
 import org.openqa.selenium.interactions.Sequence;
@@ -19,7 +20,7 @@ public class CartPage extends BasePage {
 
     @iOSXCUITFindBy(iOSClassChain = "**/XCUIElementTypeOther[`name == \"test-Item\"`][`index == 0`]")
     @AndroidFindBy(accessibility = "test-Item")
-    private List<WebElement> products;
+    private List<WebElement> productItems;
 
     @AndroidFindBy(accessibility = "product label")
     private List<WebElement> productLabels;
@@ -307,18 +308,41 @@ public class CartPage extends BasePage {
 
     public int countNumberOfProductElementsInCart() {
         try {
-            return products.size();
+            return productItems.size();
         } catch (Exception e) {
             log.error("Cant count number of products in cart");
             return 0;
         }
     }
 
-    public int countAllCartProducts() {
+    public int countAllCartProductsCount() {
         return Utils.sumAllProductQuantitiesWithScroll(driver);
     }
 
     public boolean clickOnContinueShoppingButton() {
         return click(continueShoppingButton);
+    }
+
+    private static final By IOS_ITEM_TITLE = AppiumBy.xpath(
+            "//XCUIElementTypeStaticText[contains(@name,\"Sauce Labs\")]");
+
+    private static final By IOS_ITEM_PRICE = AppiumBy.xpath(
+            "//XCUIElementTypeStaticText[contains(@name,\"$\")]");
+
+    public String getProductPriceByName(String productName) {
+        String productNameFromApp, productPriceFromApp;
+        for (WebElement item : productItems) {
+            if (isIOS()) {
+                productNameFromApp = item.findElements(IOS_ITEM_TITLE).getLast().getText();
+                productPriceFromApp = item.findElement(IOS_ITEM_PRICE).getText();
+            } else {
+                productNameFromApp = item.findElement(AppiumBy.xpath("//android.widget.TextView[contains(@text,\"$\")]")).getText();
+                productPriceFromApp = item.findElement(AppiumBy.xpath("//android.widget.TextView[contains(@text,\"Sauce Labs\")]")).getText();
+            }
+            if (productNameFromApp.equals(productName)) {
+                return productPriceFromApp.replace("$", "");
+            }
+        }
+        return "";
     }
 }
