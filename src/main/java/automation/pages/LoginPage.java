@@ -148,7 +148,7 @@ public class LoginPage extends BasePage {
         errorScenariosMap.put("not active user", () -> isLoginErrorMessageDisplayed("userNotInSystemErrorMessage"));
         errorScenariosMap.put("no user name", () -> isLoginErrorMessageDisplayed("emptyUsernameErrorMessage"));
         errorScenariosMap.put("no password", () -> isLoginErrorMessageDisplayed("emptyPasswordErrorMessage"));
-        errorScenariosMap.put("problem user", () -> isLoginErrorMessageDisplayed("problemUserErrorMessage"));
+        errorScenariosMap.put("problem user", () -> isLoginErrorMessageDisplayed("lockedOutErrorMessageText"));
 
         String cleanKey = scenario.trim().toLowerCase();
         Supplier<Boolean> scenarioAction = errorScenariosMap.get(cleanKey);

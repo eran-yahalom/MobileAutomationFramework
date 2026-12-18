@@ -34,7 +34,7 @@ Feature: Login Functionality
   Scenario: failed login with problem user
     When user clicks on problem user link
     And user clicks on the login button
-    Then user see the correct error message for "no password" scenario
+    Then user see the correct error message for "problem user" scenario
 
   Scenario: successful log out
     Given  user is successfully logged in
