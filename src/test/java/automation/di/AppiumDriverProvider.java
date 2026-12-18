@@ -58,7 +58,7 @@ public class AppiumDriverProvider implements Provider<AppiumDriver> {
                         .setNoReset(true)
                         .setFullReset(false);
 
-                options.setCapability("appium:waitForIdleTimeout", 3);
+                options.setCapability("appium:waitForIdleTimeout", 600);
                 if (udid != null) {
                     options.setUdid(udid);
                 }

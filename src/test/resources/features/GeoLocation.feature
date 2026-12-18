@@ -7,9 +7,9 @@ Feature: GeoLocation
     And The user navigates to the "GEO LOCATION" screen
     And user closes the geo location pop up
 
-  Scenario: Navigate to this link and verify that we see the chrome page
+  Scenario: Navigate to this link and verify that we see the web page
     When user clicks on this link
-    Then user should see the chrome web page
+    Then user should see the web page
 
   Scenario: See that longitude ant latitude changes as time goes by
     And user waits for 5 seconds

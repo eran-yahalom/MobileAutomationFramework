@@ -474,4 +474,22 @@ public class Utils {
         log.info("Total calculated sum of products: {}", uniqueIds.size());
         return uniqueIds.size();
     }
+
+    public static void tapByCoordinates(WebDriver driver, int x, int y) {
+        PointerInput finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");
+        Sequence tap = new Sequence(finger, 1);
+
+        tap.addAction(finger.createPointerMove(
+                Duration.ZERO,
+                PointerInput.Origin.viewport(),
+                x, y));
+        tap.addAction(finger.createPointerDown(PointerInput.MouseButton.LEFT.asArg()));
+        tap.addAction(finger.createPointerUp(PointerInput.MouseButton.LEFT.asArg()));
+
+        if (driver instanceof org.openqa.selenium.interactions.Interactive interactive) {
+            interactive.perform(List.of(tap));
+        } else {
+            throw new IllegalArgumentException("Driver does not support W3C Actions");
+        }
+    }
 }

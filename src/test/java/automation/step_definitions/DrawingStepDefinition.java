@@ -66,7 +66,7 @@ public class DrawingStepDefinition {
                 "Failed to display the geo location page");
     }
 
-    @Then("user should see the chrome web page")
+    @Then("user should see the web page")
     public void seeTheChromeWebPage() {
         Assert.assertTrue(geoLocationPageProvider.get().isWelcomeToChromeTextVisible(),
                 "Cant see the chrome web page");
