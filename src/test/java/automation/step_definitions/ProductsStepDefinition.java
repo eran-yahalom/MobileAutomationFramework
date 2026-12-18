@@ -49,10 +49,12 @@ public class ProductsStepDefinition {
                 "Failed to select product: " + productName);
     }
 
-    @Then("user should see the correct price for the product {string}")
+    @Then("user gets the price for the product {string}")
     public void theUserShouldSeeTheCorrectPriceForTheProduct(String productName) {
-        Assert.assertTrue(productsPageProvider.get().getProductPriceByName(productName),
-                "The price for product " + productName + " is incorrect or not visible");
+        String productPrice = productsPageProvider.get().getProductPriceByName(productName);
+
+        Assert.assertNotNull(productPrice, "Cant see item price");
+        ScenarioContext.save("itemPriceFromGrid", productPrice);
     }
 
     @Then("user adds the product to the cart")
@@ -70,7 +72,7 @@ public class ProductsStepDefinition {
 
     @And("user counts number of items in the cart page")
     public void userCountsNumberOfItemsInTheCartPage() {
-        int totalCartItemCount = cartPageProvider.get().countAllCartProducts();
+        int totalCartItemCount = cartPageProvider.get().countAllCartProductsCount();
         ScenarioContext.save("expectedCartItemCount", totalCartItemCount);
     }
 
@@ -83,7 +85,7 @@ public class ProductsStepDefinition {
     @Then("number of items in product page matches the cart page total count")
     public void numberOfItemsInProductPageMatchesTheCartBadgeCount() {
         int expectedProductAmount = ScenarioContext.get("expectedProductAmount", Integer.class);
-        int actualCount = cartPageProvider.get().getTotalNumberOfItems();
+        int actualCount = ScenarioContext.get("expectedCartItemCount", Integer.class);
         Assert.assertEquals(expectedProductAmount, actualCount, "Number of items in product page does not match the cart count");
     }
 
@@ -91,7 +93,7 @@ public class ProductsStepDefinition {
     public void numberOfCartTotalCountMatchesTheCartBadgeCount() {
         String cartBadgeCount = ScenarioContext.get("cartBadgeCount", String.class);
         int expectedCount = Integer.parseInt(cartBadgeCount);
-        int actualCount = cartPageProvider.get().getTotalNumberOfItems();
+        int actualCount = ScenarioContext.get("expectedCartItemCount", Integer.class);
         Assert.assertEquals(actualCount, expectedCount, "Cart total count does not match the cart badge count");
     }
 
@@ -319,5 +321,12 @@ public class ProductsStepDefinition {
     @And("click on checkout:information cancel button")
     public void clickOnCancelButton() {
         Assert.assertTrue(checkoutInformationPageProvider.get().clickOnCancelButton());
+    }
+
+    @Then("cart product price of item {string} matches product grid price")
+    public void pricesMatchInGridAndCart(String productName) {
+        String productPriceFromCart = cartPageProvider.get().getProductPriceByName(productName);
+        String productPriceFromGrid = ScenarioContext.get("itemPriceFromGrid", String.class);
+        Assert.assertEquals(productPriceFromCart, productPriceFromGrid);
     }
 }

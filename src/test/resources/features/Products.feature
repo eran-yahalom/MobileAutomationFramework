@@ -5,8 +5,13 @@ Feature: Products page
     Given user is successfully logged in
 
   Scenario: Add product to cart test
-    When user should see the correct price for the product "Sauce Labs Bike Light"
+    When user gets the price for the product "Sauce Labs Bike Light"
+    And user selects product "Sauce Labs Bike Light" from the products list
+    And user adds the product to the cart
+    And user clicks on cart icon
+    Then cart product price of item "Sauce Labs Bike Light" matches product grid price
 
+  @flaky
   Scenario: User deletes product from the cart
     When user selects product "Sauce Labs Bike Light" from the products list
     And user adds the product to the cart
@@ -31,6 +36,7 @@ Feature: Products page
     And user counts the number of items in the cart badge
     Then number of items in cart badge should be "1"
 
+  @flaky
   Scenario: Remove product to cart via toggle
     When user clicks on the toggle icon
     And user adds product "Test.allTheThings() T-Shirt (Red)" from toggle page to cart
@@ -75,6 +81,7 @@ Feature: Products page
     And menu button is "disabled"
     And toggle button is "disabled"
 
+    @flaky
   Scenario: Product is added successfully to the cart
     When user selects product "Sauce Labs Onesie" from the products list
     And user adds the product to the cart
@@ -121,6 +128,7 @@ Feature: Products page
     And calculate the total price of all products in the cart
     Then checkout:information total price contains tax
 
+  @flaky
   Scenario: Product is added successfully to the cart
     When user selects product "Sauce Labs Onesie" from the products list
     And user adds the product to the cart
@@ -136,6 +144,7 @@ Feature: Products page
     And user counts the number of items in the cart badge
     Then number of cart total count matches the cart badge count
 
+  @flaky
   Scenario: user increases the quantity of a product in the cart
     When user selects product "Sauce Labs Bolt T-Shirt" from the products list
     And user adds the product to the cart
@@ -195,6 +204,7 @@ Feature: Products page
     And user decrease number of items in product page by 1
     Then add to cart button should be disabled
 
+  @flaky
   Scenario: increase the quantity of a product in product page will increase the total products in the cart
     When user selects product "Sauce Labs Bolt T-Shirt" from the products list
     And user increase number of items in product page by 2

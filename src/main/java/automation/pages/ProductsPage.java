@@ -89,13 +89,21 @@ public class ProductsPage extends BasePage {
         return false;
     }
 
-    public boolean getProductPriceByName(String productName) {
+    public String getProductPriceByName(String productName) {
+        String productNameFromApp, productPriceFromApp;
         for (WebElement item : productItems) {
-            if (item.findElement(AppiumBy.accessibilityId("store item text")).getText().equals(productName)) {
-                return getText(item).equals(ConfigurationsUtils.readProperty("productPrice"));
+            if (isIOS()) {
+                productNameFromApp = item.findElement(AppiumBy.iOSClassChain("**/XCUIElementTypeStaticText[`name == \"test-Item title\"`]")).getText();
+                productPriceFromApp = item.findElement(AppiumBy.iOSClassChain("**/XCUIElementTypeStaticText[`name == \"test-Price\"`]")).getText();
+            } else {
+                productNameFromApp = item.findElement(AppiumBy.accessibilityId("store item text")).getText();
+                productPriceFromApp = item.findElement(AppiumBy.accessibilityId("store item price")).getText();
+            }
+            if (productNameFromApp.equals(productName)) {
+                return productPriceFromApp.replace("$", "");
             }
         }
-        return false;
+        return "";
     }
 
     public boolean clickOnSelectedProductsPageItem(String productName) {
