@@ -3,6 +3,7 @@ package automation.pages;
 import automation.utils.ConfigurationsUtils;
 import com.google.inject.Inject;
 import io.appium.java_client.AppiumDriver;
+import io.appium.java_client.pagefactory.AndroidFindBy;
 import io.appium.java_client.pagefactory.iOSXCUITFindBy;
 import lombok.extern.log4j.Log4j2;
 import org.openqa.selenium.WebElement;
@@ -11,21 +12,27 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 @Log4j2
 public class WebViewPage extends BasePage {
 
+    @AndroidFindBy(uiAutomator = "new UiSelector().text(\"WEBVIEW SELECTION\")")
     @iOSXCUITFindBy(iOSClassChain = "**/XCUIElementTypeStaticText[`name == \"WEBVIEW SELECTION\"`]")
     private WebElement webViewPageHeader;
 
+    @AndroidFindBy(accessibility = "test-enter a https url here...")
     @iOSXCUITFindBy(accessibility = "test-enter a https url here...")
     private WebElement enterUrlTextField;
 
+    @AndroidFindBy(accessibility = "test-GO TO SITE")
     @iOSXCUITFindBy(accessibility = "test-GO TO SITE")
     private WebElement goToSiteButton;
 
+    @AndroidFindBy(uiAutomator = "new UiSelector().text(\"Please provide a correct https url\")")
     @iOSXCUITFindBy(accessibility = "Please provide a correct https url")
     private WebElement errorMessageText;
 
+    @AndroidFindBy(accessibility = "Google")
     @iOSXCUITFindBy(iOSClassChain = "**/XCUIElementTypeImage[`name == \"Google\"`]")
     private WebElement googleNameText;
 
+    @AndroidFindBy(uiAutomator = "new UiSelector().text(\"כניסה\")")
     @iOSXCUITFindBy(iOSClassChain = "**/XCUIElementTypeStaticText[`name == \"Sign in\"`]")
     private WebElement googleSignInButton;
 
