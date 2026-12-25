@@ -14,6 +14,7 @@ import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
+import javax.swing.text.Element;
 import java.io.File;
 import java.io.IOException;
 import java.time.Duration;
@@ -34,11 +35,15 @@ public abstract class BasePage {
     }
 
     public boolean isAndroid() {
+        if (driver == null) {
+            return false;
+        }
         if (driver instanceof AndroidDriver) {
             return true;
         }
-        String platform = driver.getCapabilities().getPlatformName().toString();
-        return platform.equalsIgnoreCase("android");
+        Capabilities caps = driver.getCapabilities();
+        Object platform = caps != null ? caps.getPlatformName() : null;
+        return platform != null && "android".equalsIgnoreCase(platform.toString());
     }
 
     public boolean isIOS() {
@@ -49,33 +54,48 @@ public abstract class BasePage {
         return platform.equalsIgnoreCase("ios");
     }
 
-    protected boolean click(WebElement element) {
+    public boolean click(WebElement element) {
+        if (element == null) {
+            log.warn("Element is null");
+            return false;
+        }
         try {
-            wait.until(ExpectedConditions.elementToBeClickable(element)).click();
+            WebElement button = wait.until(ExpectedConditions.elementToBeClickable(element));
+            button.click();
             return true;
-        } catch (Exception e) {
-            log.error("Element not visible: {}", e.getMessage());
+        } catch (NoSuchElementException | TimeoutException | StaleElementReferenceException e) {
+            log.error("Cant click on element");
             return false;
         }
     }
 
-    protected String getText(WebElement element) {
+    public String getText(WebElement element) {
+        if (element == null) {
+            log.warn("Element is null");
+            return "";
+        }
         try {
-            return wait.until(ExpectedConditions.elementToBeClickable(element)).getText();
-        } catch (Exception e) {
-            log.error("Element not visible:{} ", e.getMessage());
+            WebElement e = wait.until(ExpectedConditions.visibilityOf(element));
+            return e.getText();
+
+        } catch (NoSuchElementException | TimeoutException | StaleElementReferenceException e) {
+            log.error("Cant get element text", e);
             return "";
         }
     }
 
-    protected boolean enterDetails(WebElement element, String text) {
+    public boolean enterDetails(WebElement element, String text) {
+        if (element == null || text == null) {
+            log.warn("Text or element is null");
+            return false;
+        }
         try {
-            wait.until(ExpectedConditions.elementToBeClickable(element));
-            element.clear();
-            element.sendKeys(text);
+            WebElement field = wait.until(ExpectedConditions.elementToBeClickable(element));
+            field.clear();
+            field.sendKeys(text);
             return true;
-        } catch (Exception e) {
-            log.error("Element not visible: {}", e.getMessage());
+        } catch (TimeoutException | StaleElementReferenceException | NoSuchElementException e) {
+            log.error("cant fill text field", e);
             return false;
         }
     }
@@ -218,10 +238,15 @@ public abstract class BasePage {
     }
 
     public boolean isDisplayed(WebElement element) {
+        if (element == null) {
+            log.warn("Element is null");
+            return false;
+        }
         try {
-            return wait.until(ExpectedConditions.visibilityOf(element)).isDisplayed();
-        } catch (Exception e) {
-            log.error("Element not visible: {}", e.getMessage());
+            WebElement e = wait.until(ExpectedConditions.visibilityOf(element));
+            return e.isDisplayed();
+        } catch (TimeoutException | StaleElementReferenceException | NoSuchElementException e) {
+            log.error("Cant get element", e);
             return false;
         }
     }
@@ -244,17 +269,16 @@ public abstract class BasePage {
         }
     }
 
-    public boolean clickOnStaleElement(By locator) throws InterruptedException {
+    public boolean clickOnStaleElement(By locator) {
         int retry = 3;
-        for (int index = 0; index <= retry; index++) {
+        for (int index = 1; index <= retry; index++) {
             try {
-                driver.findElement(locator).click();
+                WebElement e = wait.until(ExpectedConditions.elementToBeClickable(locator));
+                e.click();
                 return true;
+
             } catch (StaleElementReferenceException | NoSuchElementException e) {
-                if (index == retry) {
-                    return false;
-                }
-                Thread.sleep(500);
+                log.warn("Cand find element {} try {}/{}", locator, index, retry, e);
             }
         }
         return false;

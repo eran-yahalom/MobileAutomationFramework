@@ -7,63 +7,73 @@ import lombok.extern.log4j.Log4j2;
 public class DriverManager {
     private static final ThreadLocal<AppiumDriver> driverThreadLocal = new ThreadLocal<>();
     private static final ThreadLocal<String> udidThreadLocal = new ThreadLocal<>();
-    private static final ThreadLocal<String> driverPortThreadLocal = new ThreadLocal<>(); // הפורט הפנימי (systemPort לאנדרואיד / wdaLocalPort ל-iOS)
+    private static final ThreadLocal<String> driverPortThreadLocal = new ThreadLocal<>();
 
     public static AppiumDriver getDriver() {
         return driverThreadLocal.get();
     }
 
     public static void setDriver(AppiumDriver driver) {
-        log.info("[DRIVER] Setting new AppiumDriver instance for Thread ID: {}", Thread.currentThread().getId());
+        log.info("[DRIVER] Setting new AppiumDriver instance for Thread ID: {}", Thread.currentThread().threadId());
         driverThreadLocal.set(driver);
     }
 
     public static void setDeviceConfig(String udid, String driverPort) {
         log.info("[CONFIG] Caching device configuration for Thread ID: {} -> UDID: {}, Port: {}",
-                Thread.currentThread().getId(), udid, driverPort);
+                Thread.currentThread().threadId(), udid, driverPort);
         udidThreadLocal.set(udid);
         driverPortThreadLocal.set(driverPort);
     }
 
     public static String getUdid() {
-        if (udidThreadLocal.get() == null) {
-            String platform = System.getProperty("platform", "android");
-            if (platform.equalsIgnoreCase("ios")) {
-                log.warn("[CONFIG WARN] UDID was not found for iOS Thread ID: {}. Using fallback: A61883F1-D2C5-46E0-99E6-462DF145AC38", Thread.currentThread().getId());
-                return "A61883F1-D2C5-46E0-99E6-462DF145AC38"; // האייפון 17 הווירטואלי שלך כגיבוי
-            }
-            log.warn("[CONFIG WARN] UDID was not found for Android Thread ID: {}. Using fallback: emulator-5554", Thread.currentThread().getId());
-            return "emulator-5554";
+        String udid = udidThreadLocal.get();
+        if (udid == null || udid.isBlank()) {
+            log.warn("[CONFIG WARN] UDID was not found for Thread ID: {}. Returning null (no cross-platform fallback).",
+                    Thread.currentThread().threadId());
+            return null;
         }
-        return udidThreadLocal.get();
+        return udid;
     }
 
     public static String getSystemPort() {
-        if (driverPortThreadLocal.get() == null) {
-            String platform = System.getProperty("platform", "android");
-            String defaultPort = platform.equalsIgnoreCase("ios") ? "8100" : "8200";
-            log.warn("[CONFIG WARN] Driver Port was not found for Thread ID: {}. Using fallback: {}", Thread.currentThread().getId(), defaultPort);
-            return defaultPort;
+        String port = driverPortThreadLocal.get();
+        if (port == null || port.isBlank()) {
+            log.warn("[CONFIG WARN] Driver Port was not found for Thread ID: {}. Returning null.",
+                    Thread.currentThread().threadId());
+            return null;
         }
-        return driverPortThreadLocal.get();
+        return port;
+    }
+
+    public static void removeDriver() {
+        long threadId = Thread.currentThread().threadId();
+        driverThreadLocal.remove();
+        log.debug("[DRIVER] Removed AppiumDriver ThreadLocal reference for Thread ID: {}", threadId);
+    }
+
+    public static void clearDeviceConfig() {
+        long threadId = Thread.currentThread().threadId();
+        udidThreadLocal.remove();
+        driverPortThreadLocal.remove();
+        log.debug("[CONFIG] Cleared UDID and port ThreadLocal references for Thread ID: {}", threadId);
     }
 
     public static void quitDriver() {
-        long threadId = Thread.currentThread().getId();
+        long threadId = Thread.currentThread().threadId();
+        AppiumDriver currentDriver = driverThreadLocal.get();
 
-        if (driverThreadLocal.get() != null) {
+        if (currentDriver != null) {
             try {
                 log.info("[DRIVER] Quitting AppiumDriver session for Thread ID: {}", threadId);
-                driverThreadLocal.get().quit();
+                currentDriver.quit();
             } catch (Exception e) {
-                log.error("[DRIVER ERROR] Failed to quit driver cleanly on Thread ID: {}. Message: {}", threadId, e.getMessage());
+                log.error("[DRIVER ERROR] Failed to quit driver cleanly on Thread ID: {}. Message: {}",
+                        threadId, e.getMessage());
             } finally {
-                driverThreadLocal.remove();
+                removeDriver();
             }
+        } else {
+            removeDriver();
         }
-
-        udidThreadLocal.remove();
-        driverPortThreadLocal.remove();
-        log.info("[CONFIG] ThreadLocal memory cleared completely for Thread ID: {}", threadId);
     }
 }

@@ -14,14 +14,29 @@
         <cucumber.version>7.15.0</cucumber.version>
         <aspectj.version>1.9.21</aspectj.version>
         <allure.version>2.29.0</allure.version>
-        <selenium.version>4.21.0</selenium.version>
-        <threadCount>3</threadCount>
+        <appium.client.version>9.2.2</appium.client.version>
+        <selenium.version>4.27.0</selenium.version>
+        <testng.version>7.10.2</testng.version>
+        <lombok.version>1.18.38</lombok.version>
+        <log4j.version>2.23.1</log4j.version>
+
+        <suiteXmlFile>src/test/resources/testRunner.xml</suiteXmlFile>
+        <platform>all</platform>
+        <threadCount>2</threadCount>
+        <cucumber.filter.tags></cucumber.filter.tags>
         <env>qa1</env>
         <headless>false</headless>
     </properties>
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>org.seleniumhq.selenium</groupId>
+                <artifactId>selenium-bom</artifactId>
+                <version>${selenium.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>io.qameta.allure</groupId>
                 <artifactId>allure-bom</artifactId>
@@ -40,32 +55,26 @@
     </dependencyManagement>
 
     <dependencies>
+        <!-- Appium & aligned Selenium artifacts -->
         <dependency>
             <groupId>io.appium</groupId>
             <artifactId>java-client</artifactId>
-            <version>9.2.2</version>
-        </dependency>
-        <dependency>
-            <groupId>org.seleniumhq.selenium</groupId>
-            <artifactId>selenium-java</artifactId>
-            <version>${selenium.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.seleniumhq.selenium</groupId>
-            <artifactId>selenium-support</artifactId>
-            <version>${selenium.version}</version>
+            <version>${appium.client.version}</version>
         </dependency>
         <dependency>
             <groupId>org.seleniumhq.selenium</groupId>
             <artifactId>selenium-api</artifactId>
-            <version>${selenium.version}</version>
         </dependency>
         <dependency>
             <groupId>org.seleniumhq.selenium</groupId>
             <artifactId>selenium-remote-driver</artifactId>
-            <version>${selenium.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.seleniumhq.selenium</groupId>
+            <artifactId>selenium-support</artifactId>
         </dependency>
 
+        <!-- Cucumber & Guice -->
         <dependency>
             <groupId>io.cucumber</groupId>
             <artifactId>cucumber-java</artifactId>
@@ -78,7 +87,13 @@
             <groupId>io.cucumber</groupId>
             <artifactId>cucumber-guice</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.google.inject</groupId>
+            <artifactId>guice</artifactId>
+            <version>7.0.0</version>
+        </dependency>
 
+        <!-- Reporting & TestNG -->
         <dependency>
             <groupId>io.qameta.allure</groupId>
             <artifactId>allure-cucumber7-jvm</artifactId>
@@ -90,10 +105,11 @@
         <dependency>
             <groupId>org.testng</groupId>
             <artifactId>testng</artifactId>
-            <version>7.10.2</version>
+            <version>${testng.version}</version>
             <scope>test</scope>
         </dependency>
 
+        <!-- API, Logging & Utilities -->
         <dependency>
             <groupId>io.rest-assured</groupId>
             <artifactId>rest-assured</artifactId>
@@ -102,12 +118,17 @@
         <dependency>
             <groupId>org.apache.logging.log4j</groupId>
             <artifactId>log4j-api</artifactId>
-            <version>2.23.1</version>
+            <version>${log4j.version}</version>
         </dependency>
         <dependency>
             <groupId>org.apache.logging.log4j</groupId>
             <artifactId>log4j-core</artifactId>
-            <version>2.23.1</version>
+            <version>${log4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-slf4j2-impl</artifactId>
+            <version>${log4j.version}</version>
         </dependency>
         <dependency>
             <groupId>commons-io</groupId>
@@ -115,25 +136,15 @@
             <version>2.11.0</version>
         </dependency>
         <dependency>
-            <groupId>org.apache.logging.log4j</groupId>
-            <artifactId>log4j-slf4j2-impl</artifactId>
-            <version>2.23.1</version>
-        </dependency>
-        <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
-            <version>1.18.38</version>
+            <version>${lombok.version}</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.aspectj</groupId>
             <artifactId>aspectjweaver</artifactId>
             <version>${aspectj.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.google.inject</groupId>
-            <artifactId>guice</artifactId>
-            <version>7.0.0</version>
         </dependency>
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
@@ -153,20 +164,7 @@
         <dependency>
             <groupId>net.datafaker</groupId>
             <artifactId>datafaker</artifactId>
-            <version>2.2.2</version> <!-- או הגרסה העדכנית ביותר -->
-        </dependency>
-        <!-- Google Guice - המנוע שמבצע את ההזרקה -->
-        <dependency>
-            <groupId>com.google.inject</groupId>
-            <artifactId>guice</artifactId>
-            <version>7.0.0</version>
-        </dependency>
-
-        <!-- Cucumber Guice - המחבר בין Cucumber ל-Guice -->
-        <dependency>
-            <groupId>io.cucumber</groupId>
-            <artifactId>cucumber-guice</artifactId>
-            <version>7.15.0</version> <!-- וודא שזה תואם לגרסת ה-cucumber-java שלך -->
+            <version>2.2.2</version>
         </dependency>
     </dependencies>
 
@@ -182,7 +180,7 @@
                         <path>
                             <groupId>org.projectlombok</groupId>
                             <artifactId>lombok</artifactId>
-                            <version>1.18.38</version>
+                            <version>${lombok.version}</version>
                         </path>
                     </annotationProcessorPaths>
                 </configuration>
@@ -193,16 +191,48 @@
                 <version>3.2.5</version>
                 <configuration>
                     <suiteXmlFiles>
-                        <suiteXmlFile>src/test/resources/testRunner.xml</suiteXmlFile>
+                        <suiteXmlFile>${suiteXmlFile}</suiteXmlFile>
                     </suiteXmlFiles>
+                    <threadCount>${threadCount}</threadCount>
                     <argLine>
                         -javaagent:"${settings.localRepository}/org/aspectj/aspectjweaver/${aspectj.version}/aspectjweaver-${aspectj.version}.jar"
                     </argLine>
                     <systemPropertyVariables>
                         <allure.results.directory>${project.build.directory}/allure-results</allure.results.directory>
+                        <cucumber.filter.tags>${cucumber.filter.tags}</cucumber.filter.tags>
+                        <platform>${platform}</platform>
+                        <env>${env}</env>
+                        <headless>${headless}</headless>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <profile>
+            <id>android</id>
+            <properties>
+                <platform>android</platform>
+                <suiteXmlFile>src/test/resources/androidRunner.xml</suiteXmlFile>
+                <threadCount>1</threadCount>
+            </properties>
+        </profile>
+        <profile>
+            <id>ios</id>
+            <properties>
+                <platform>ios</platform>
+                <suiteXmlFile>src/test/resources/iosRunner.xml</suiteXmlFile>
+                <threadCount>1</threadCount>
+            </properties>
+        </profile>
+        <profile>
+            <id>android-parallel</id>
+            <properties>
+                <platform>android</platform>
+                <suiteXmlFile>src/test/resources/androidParallelRunner.xml</suiteXmlFile>
+                <threadCount>2</threadCount>
+            </properties>
+        </profile>
+    </profiles>
 </project>

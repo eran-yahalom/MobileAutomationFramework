@@ -9,6 +9,16 @@ how to run the Android app tests
 7. go to global.parameters and check that we are on android(platform=android)
 6. run the test from inteliij
 
+how to run
+1. this runs  @login tests on ios:
+   mvn test -Dsurefire.suiteXmlFiles=src/test/resources/testRunner.xml -Dplatform=ios "-Dcucumber.filter.tags=@login
+2. run 2 devices parallel (need 2 devices with diff ports on testRunner.xml)
+   mvn test -Dsurefire.suiteXmlFiles=src/test/resources/testRunner.xml -Dplatform=ios -DthreadCount=2 "-Dcucumber.filter.tags=@login"
+3. run all ios launchers
+   mvn test -Dsurefire.suiteXmlFiles=src/test/resources/testRunner.xml -Dplatform=ios -DthreadCount=1 -Dcucumber.filter.tags=
+4. running ios and android launchers together
+   mvn test -Dsurefire.suiteXmlFiles=src/test/resources/testRunner.xml -DthreadCount=2 "-Dcucumber.filter.tags=@login"
+
 how to find selectors
 
 1. run the appium server

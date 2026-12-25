@@ -215,3 +215,6 @@ Feature: Products page
     Then number of items in product page matches the cart page total count
     And user counts the number of items in the cart badge
     Then number of cart total count matches the cart badge count
+
+    Scenario: Add product to cart from toggle page
+      When user clicks on the toggle icon

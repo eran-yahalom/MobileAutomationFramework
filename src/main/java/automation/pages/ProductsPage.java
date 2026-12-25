@@ -7,11 +7,17 @@ import io.appium.java_client.AppiumBy;
 import io.appium.java_client.AppiumDriver;
 import io.appium.java_client.pagefactory.AndroidFindBy;
 import io.appium.java_client.pagefactory.iOSXCUITFindBy;
+import lombok.extern.log4j.Log4j2;
+import org.openqa.selenium.By;
+import org.openqa.selenium.StaleElementReferenceException;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
-
+@Log4j2
 public class ProductsPage extends BasePage {
 
     @iOSXCUITFindBy(iOSClassChain = "**/XCUIElementTypeStaticText[`name == \"PRODUCTS\"`]")
@@ -21,6 +27,12 @@ public class ProductsPage extends BasePage {
     @iOSXCUITFindBy(iOSClassChain = "**/XCUIElementTypeOther[`name == \"test-Item\"`]")
     @AndroidFindBy(accessibility = "store item")
     private List<WebElement> productItems;
+
+    @AndroidFindBy(accessibility = "test-Item")
+    private List<WebElement> testItems;
+
+    @AndroidFindBy(accessibility = "test-Item title")
+    private List<WebElement> testItemTitles;
 
     @iOSXCUITFindBy(iOSClassChain = "**/XCUIElementTypeStaticText[`name == \"test-Item title\"`]")
     @AndroidFindBy(accessibility = "store item text")
@@ -49,6 +61,9 @@ public class ProductsPage extends BasePage {
     @iOSXCUITFindBy(accessibility = "test-REMOVE")
     @AndroidFindBy(accessibility = "test-REMOVE")
     private List<WebElement> removeButtons;
+
+    @AndroidFindBy(xpath = "(//android.widget.TextView[@text=\"+\"])")
+    private List<WebElement> plusIcon;
 
 
     @Inject
@@ -128,5 +143,27 @@ public class ProductsPage extends BasePage {
 
     public boolean isFirstAddToCartButtonDisplayed() {
         return isDisplayed(addToCartButton);
+    }
+
+    public boolean addItemToCartFromTogglePage(By locator, String itemName) {
+        if (locator == null || itemName == null || itemName.isBlank()) {
+            log.warn("locator /string empty");
+            return false;
+        }
+        try {
+            List<WebElement> listElements = wait.until(ExpectedConditions.presenceOfAllElementsLocatedBy(locator));
+            for (WebElement item : listElements) {
+                String name = item.findElement(AppiumBy.accessibilityId("test-Item title")).getText();
+                WebElement plusButton = item.findElement(AppiumBy.xpath("(.//android.widget.TextView[@text=\"+\"])"));
+                if (name.equals(itemName)) {
+                    return click(plusButton);
+                }
+            }
+
+        } catch (TimeoutException | StaleElementReferenceException | NoSuchElementException e) {
+            log.error("cant find button", e);
+            return false;
+        }
+        return false;
     }
 }

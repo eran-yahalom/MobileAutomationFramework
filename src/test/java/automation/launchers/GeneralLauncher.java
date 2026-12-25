@@ -14,7 +14,7 @@ import org.testng.annotations.DataProvider;
                 "io.qameta.allure.cucumber7jvm.AllureCucumber7Jvm",
                 "json:target/cucumber.json"
         },
-        tags = "@Login"
+        tags = "@general"
 )
 public class GeneralLauncher extends BaseLauncher {
 

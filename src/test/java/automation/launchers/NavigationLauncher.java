@@ -4,7 +4,7 @@ import io.cucumber.testng.CucumberOptions;
 import org.testng.annotations.DataProvider;
 
 @CucumberOptions(
-        features = "src/test/resources/features",
+        features = "src/test/resources/features/Navigation.feature",
         glue = {
                 "automation.step_definitions",
                 "automation.hooks"
