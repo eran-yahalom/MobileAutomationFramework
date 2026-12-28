@@ -48,6 +48,8 @@ public class LoginPage extends BasePage {
     @AndroidFindBy(uiAutomator = "new UiSelector().text(\"problem_user\")")
     private WebElement problemUserLink;
 
+    @AndroidFindBy(xpath = "//android.widget.TextView[@text=\"secret_sauce\"]")
+    private WebElement secretSauceLink;
 
     @Inject
     public LoginPage(AppiumDriver driver) {
@@ -70,6 +72,7 @@ public class LoginPage extends BasePage {
 
     public boolean clickLoginButton() {
         try {
+            scrollToText("LOGIN");
             click(loginButton);
             return true;
         } catch (Exception e) {
@@ -123,6 +126,7 @@ public class LoginPage extends BasePage {
 
     public boolean clickLockedOutUserLink() {
         try {
+            scrollToText("locked_out_user");
             click(lockedOutUserLink);
             return true;
         } catch (Exception e) {
@@ -132,6 +136,7 @@ public class LoginPage extends BasePage {
     }
 
     public boolean clickOnStandardUserLink() {
+        scrollToText("standard_user");
         return click(standardUserLink);
     }
 

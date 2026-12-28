@@ -8,6 +8,7 @@ import io.appium.java_client.pagefactory.AppiumFieldDecorator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.openqa.selenium.*;
+import org.openqa.selenium.interactions.Pause;
 import org.openqa.selenium.interactions.PointerInput;
 import org.openqa.selenium.interactions.Sequence;
 import org.openqa.selenium.support.PageFactory;
@@ -18,9 +19,7 @@ import javax.swing.text.Element;
 import java.io.File;
 import java.io.IOException;
 import java.time.Duration;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 import java.util.NoSuchElementException;
 
 @Slf4j
@@ -136,48 +135,74 @@ public abstract class BasePage {
         return false;
     }
 
-    protected boolean scrollToElement(WebElement element, String elementText) {
-        int maxScrollAttempts = 6;
-
-        if (isAndroid()) {
-            try {
-                driver.findElement(AppiumBy.androidUIAutomator(
-                        "new UiScrollable(new UiSelector().scrollable(true))" +
-                                ".scrollIntoView(new UiSelector().text(\"" + elementText + "\"))"));
-                return element.isDisplayed();
-            } catch (Exception e) {
-                log.warn("Native Android scroll failed, falling back to safe step-by-step scroll");
-            }
+    protected boolean scrollToElement(WebElement element, String direction) {
+        final int maxScrollAttempts = 6;
+        if (element == null) {
+            return false;
         }
 
+        String dir = (direction == null || direction.isBlank()) ? "DOWN" : direction.trim().toUpperCase();
+
         for (int i = 0; i < maxScrollAttempts; i++) {
-            try {
-                if (element.isDisplayed()) {
-                    log.info("Element found and displayed after {} scrolls.", i);
-                    return true;
+            if (isElementDisplayedSafely(element)) {
+                if (i > 0) {
+                    log.info("Element found and displayed after {} scrolls ({}).", i, dir);
                 }
-            } catch (Exception e) {
-                // האלמנט עדיין לא נולד ב-DOM, נמשיך לגלול בלי להתרסק
+                return true;
             }
 
-            log.info("Element not visible yet, performing scroll attempt #{}", (i + 1));
+            log.info("Element not visible yet, performing scroll attempt #{} ({})", (i + 1), dir);
 
             if (isIOS()) {
                 try {
                     Map<String, Object> args = new HashMap<>();
-                    args.put("direction", "down");
+                    args.put("direction", "UP".equals(dir) ? "up" : "down");
                     driver.executeScript("mobile: scroll", args);
                 } catch (Exception e) {
-                    executeW3CScroll();
+                    executeW3CScroll(dir);
                 }
             } else {
-                executeW3CScroll();
+                executeW3CScroll(dir);
             }
 
             delayForMobileDomRefresh();
         }
 
-        return false;
+        return isElementDisplayedSafely(element);
+    }
+
+    private boolean isElementDisplayedSafely(WebElement element) {
+        if (element == null) {
+            return false;
+        }
+        try {
+            return element.isDisplayed();
+        } catch (StaleElementReferenceException | NoSuchElementException e) {
+            return false;
+        }
+    }
+
+    protected void executeW3CScroll(String direction) {
+        String dir = (direction == null || direction.isBlank()) ? "DOWN" : direction.trim().toUpperCase();
+        Dimension size = driver.manage().window().getSize();
+        int centerX = size.width / 2;
+
+        int startY = "UP".equals(dir) ? (int) (size.height * 0.30) : (int) (size.height * 0.75);
+        int endY = "UP".equals(dir) ? (int) (size.height * 0.75) : (int) (size.height * 0.30);
+
+        PointerInput finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");
+        Sequence swipe = new Sequence(finger, 1)
+                .addAction(finger.createPointerMove(Duration.ZERO, PointerInput.Origin.viewport(), centerX, startY))
+                .addAction(finger.createPointerDown(PointerInput.MouseButton.LEFT.asArg()))
+                .addAction(new Pause(finger, Duration.ofMillis(150)))
+                .addAction(finger.createPointerMove(Duration.ofMillis(450), PointerInput.Origin.viewport(), centerX, endY))
+                .addAction(finger.createPointerUp(PointerInput.MouseButton.LEFT.asArg()));
+
+        try {
+            driver.perform(List.of(swipe));
+        } catch (Exception e) {
+            log.warn("W3C scroll ({}) failed: {}", dir, e.getMessage());
+        }
     }
 
     public void scrollDown() {

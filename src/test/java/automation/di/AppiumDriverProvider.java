@@ -18,7 +18,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class AppiumDriverProvider implements Provider<AppiumDriver> {
 
-    private static final String APPIUM_URL = "http://127.0.0.1:4723/";
+    private static final String DEFAULT_APPIUM_URL = "http://127.0.0.1:4723/";
+    private static final String ONEPLUS_APPIUM_URL = "http://127.0.0.1:4725/";
     private static final String ANDROID_SWAGLABS_APK =
             System.getProperty("user.dir") + "/src/test/resources/apps/Android.SauceLabs.Mobile.Sample.app.2.7.1.apk";
     private static final String IOS_APP_PATH =
@@ -26,7 +27,6 @@ public class AppiumDriverProvider implements Provider<AppiumDriver> {
     private static final String DEFAULT_IOS_UDID = "A61883F1-D2C5-46E0-99E6-462DF145AC38";
     private static final String DEFAULT_ANDROID_UDID = "emulator-5554";
 
-    // Lock per thread so Guice/TestNG cannot trigger two POST /session calls for the same thread
     private static final ConcurrentHashMap<Long, Object> THREAD_LOCKS = new ConcurrentHashMap<>();
 
     @Override
@@ -44,7 +44,6 @@ public class AppiumDriverProvider implements Provider<AppiumDriver> {
             String platform = resolvePlatform(udid);
 
             try {
-                URL serverUrl = URI.create(APPIUM_URL).toURL();
                 AppiumDriver driver;
 
                 if ("ios".equals(platform)) {
@@ -52,6 +51,7 @@ public class AppiumDriverProvider implements Provider<AppiumDriver> {
                         udid = DEFAULT_IOS_UDID;
                     }
 
+                    URL serverUrl = URI.create(resolveAppiumUrl(udid)).toURL();
                     int wdaPort = resolveFreePort(null, 8100);
 
                     XCUITestOptions options = new XCUITestOptions()
@@ -62,7 +62,6 @@ public class AppiumDriverProvider implements Provider<AppiumDriver> {
                             .setUdid(udid)
                             .setApp(IOS_APP_PATH)
                             .setWdaLocalPort(wdaPort)
-                            // Keep app installed between sessions to avoid uninstall/reinstall on simulator
                             .setNoReset(true)
                             .setFullReset(false)
                             .setWdaLaunchTimeout(Duration.ofSeconds(60))
@@ -80,22 +79,31 @@ public class AppiumDriverProvider implements Provider<AppiumDriver> {
                         udid = DEFAULT_ANDROID_UDID;
                     }
 
+                    boolean isEmulator = udid.startsWith("emulator-");
+                    URL serverUrl = URI.create(resolveAppiumUrl(udid)).toURL();
+
                     Integer preferredSysPort = parsePortOrNull(DriverManager.getSystemPort());
-                    int systemPort = resolveFreePort(preferredSysPort, 8200);
+                    int fallbackPort = isEmulator ? 8200 : 8204;
+                    int systemPort = resolveFreePort(preferredSysPort, fallbackPort);
 
                     UiAutomator2Options options = new UiAutomator2Options()
                             .setPlatformName("Android")
                             .setAutomationName("UiAutomator2")
                             .setUdid(udid)
                             .setSystemPort(systemPort)
-                            .setApp(ANDROID_SWAGLABS_APK)
                             .setAppPackage("com.swaglabsmobileapp")
-                            .setAppActivity(".MainActivity")
+                            .setAppActivity(".SplashActivity")
+                            .setAppWaitActivity("*")
                             .setAutoGrantPermissions(true)
-                            .setNoReset(false)
-                            .setFullReset(false);
+                            .setNoReset(!isEmulator) // true למכשיר פיזי (עוקף pm clear), false לאמולטור
+                            .setFullReset(false)
+                            .setNewCommandTimeout(Duration.ofSeconds(180));
 
-                    options.setNewCommandTimeout(Duration.ofSeconds(180));
+                    // באמולטור אפשר להתקין/לאפס עם APK; במכשיר פיזי אם כבר מותקן עדיף לא לכפות התקנה חוזרת
+                    if (isEmulator) {
+                        options.setApp(ANDROID_SWAGLABS_APK);
+                    }
+
                     options.setCapability("appium:forceAppLaunch", true);
                     options.setCapability("appium:shouldTerminateApp", true);
 
@@ -112,6 +120,17 @@ public class AppiumDriverProvider implements Provider<AppiumDriver> {
                 );
             }
         }
+    }
+
+    private String resolveAppiumUrl(String udid) {
+        String sysProp = System.getProperty("appium.url");
+        if (sysProp != null && !sysProp.isBlank()) {
+            return sysProp.trim();
+        }
+        if ("f1aaaa8d".equals(udid)) {
+            return ONEPLUS_APPIUM_URL;
+        }
+        return DEFAULT_APPIUM_URL;
     }
 
     private String resolvePlatform(String udid) {

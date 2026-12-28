@@ -4,7 +4,7 @@ import io.cucumber.testng.CucumberOptions;
 import org.testng.annotations.DataProvider;
 
 @CucumberOptions(
-        features = "src/test/resources/features",
+        features = "src/test/resources/features/Footer.feature",
         glue = {
                 "automation.step_definitions",
                 "automation.hooks"
@@ -16,7 +16,7 @@ import org.testng.annotations.DataProvider;
         },
         tags = "@general"
 )
-public class GeneralLauncher extends BaseLauncher {
+public class FooterLauncher extends BaseLauncher {
 
     @Override
     @DataProvider(parallel = false)

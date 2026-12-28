@@ -8,27 +8,24 @@
         <listener class-name="automation.utils.RetryListener"/>
     </listeners>
 
-    <!--
-        מומלץ להריץ פלטפורמה אחת דרך קבצי Suite נפרדים (או Maven profiles ב-pom.xml):
-        - iOS בלבד:      -Dsurefire.suiteXmlFiles=src/test/resources/testRunner-ios.xml
-        - Android בלבד: -Dsurefire.suiteXmlFiles=src/test/resources/testRunner-android.xml
-        קובץ זה נשמר כברירת מחדל להרצה מקבילית מלאה.
-    -->
-
     <test name="Android emulator">
         <parameter name="platformName" value="Android"/>
         <parameter name="xmlUdid" value="emulator-5554"/>
         <parameter name="xmlSystemPort" value="8200"/>
         <classes>
+            <class name="automation.launchers.CheckOutLauncher"/>
+            <class name="automation.launchers.DrawingLauncher"/>
+            <class name="automation.launchers.FooterLauncher"/>
+            <class name="automation.launchers.GeoLocationsLauncher"/>
             <class name="automation.launchers.LoginLauncher"/>
-<!--            <class name="automation.launchers.ProductsLauncher"/>-->
-<!--            <class name="automation.launchers.CheckOutLauncher"/>-->
-<!--            <class name="automation.launchers.NavigationLauncher"/>-->
-<!--            <class name="automation.launchers.GeoLocationsLauncher"/>-->
+            <class name="automation.launchers.NavigationLauncher"/>
+            <class name="automation.launchers.ProductLauncher"/>
+            <class name="automation.launchers.ProductsLauncher"/>
+            <class name="automation.launchers.WebViewLauncher"/>
         </classes>
     </test>
 
-    <!-- הפעל רק אם קיים אמולטור שני פעיל (emulator-5556) עם systemPort ייחודי
+    <!-- הפעל רק אם קיים אמולטור שני פעיל (emulator-5556) עם systemPort ייחודי  -->
     <test name="Android Emulator 2">
         <parameter name="platformName" value="Android"/>
         <parameter name="xmlUdid" value="emulator-5556"/>
@@ -41,7 +38,6 @@
             <class name="automation.launchers.GeoLocationsLauncher"/>
         </classes>
     </test>
-    -->
 
     <test name="iPhone emulator">
         <parameter name="platformName" value="iOS"/>
@@ -52,5 +48,4 @@
             <class name="automation.launchers.LoginLauncher"/>
         </classes>
     </test>
-
 </suite>

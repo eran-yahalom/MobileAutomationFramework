@@ -11,6 +11,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.PointerInput;
 import org.openqa.selenium.interactions.Sequence;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 
 import java.time.Duration;
 import java.util.*;
@@ -219,6 +220,7 @@ public class CartPage extends BasePage {
 
     public boolean clickProceedToCheckout() {
         try {
+//            wait.until(ExpectedConditions.visibilityOf(checkOutButton));
             scrollToText("CHECKOUT");
             return click(checkOutButton);
         } catch (Exception e) {

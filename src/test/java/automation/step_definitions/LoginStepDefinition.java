@@ -115,7 +115,7 @@ public class LoginStepDefinition {
 
     @And("user clicks on problem user link")
     public void userClicksOnProblemUserLink() {
-        Assert.assertTrue(loginPageProvider.get().clickLockedOutUserLink(),
+        Assert.assertTrue(loginPageProvider.get().clickOnProblemUserLink(),
                 "Failed to click on problem user link");
     }
 

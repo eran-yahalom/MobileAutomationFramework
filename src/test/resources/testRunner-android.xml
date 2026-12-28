@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Android Real Device Suite" parallel="tests" thread-count="1">
+
+    <listeners>
+        <listener class-name="automation.listeners.TestNGListener"/>
+        <listener class-name="automation.listeners.ProgressListener"/>
+        <listener class-name="automation.utils.RetryListener"/>
+    </listeners>
+
+    <test name="OnePlus 13">
+        <parameter name="platformName" value="Android"/>
+        <parameter name="xmlUdid" value="f1aaaa8d"/>
+        <parameter name="xmlSystemPort" value="8204"/>
+        <classes>
+            <class name="automation.launchers.CheckOutLauncher"/>
+            <class name="automation.launchers.DrawingLauncher"/>
+            <class name="automation.launchers.FooterLauncher"/>
+            <class name="automation.launchers.GeoLocationsLauncher"/>
+            <class name="automation.launchers.LoginLauncher"/>
+            <class name="automation.launchers.NavigationLauncher"/>
+            <class name="automation.launchers.ProductLauncher"/>
+            <class name="automation.launchers.ProductsLauncher"/>
+            <class name="automation.launchers.WebViewLauncher"/>
+        </classes>
+    </test>
+</suite>

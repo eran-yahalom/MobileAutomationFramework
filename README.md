@@ -44,3 +44,8 @@ how to run ios tests
 7. go to global.parameters and check that we are on android(platform=ios)
 6. run the test from inteliij
 
+
+run ios/android xml
+1. mvn clean test -Dsurefire.suiteXmlFiles=src/test/resources/testRunner-android.xml -Dplatform=android -Dappium.url=http://127.0.0.1:4725/ -Djava.net.preferIPv4Stack=true "-Dcucumber.filter.tags=@login"
+2. mvn clean test -Dsurefire.suiteXmlFiles=src/test/resources/testRunner-ios.xml -Dplatform=ios -Dappium.url=http://127.0.0.1:4723/ -Djava.net.preferIPv4Stack=true "-Dcucumber.filter.tags=@login"
+

@@ -18,7 +18,7 @@ public class HeaderComponent extends BaseComponent {
     @AndroidFindBy(accessibility = "test-Menu")
     private WebElement menuButton;
 
-    @AndroidFindBy(uiAutomator = "new UiSelector().className(\"android.widget.ImageView\").instance(3)")
+    @AndroidFindBy(xpath = "//android.view.ViewGroup[@content-desc=\"test-Cart\"]/android.view.ViewGroup/android.widget.ImageView")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeOther[@name='test-Cart']") // לחזור למזהה המקורי והנקי
     private WebElement cartButton;
 
