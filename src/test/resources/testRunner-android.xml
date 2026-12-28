@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
-<suite name="Android Real Device Suite" parallel="tests" thread-count="1">
+<suite name="Android Real Device Suite">
 
     <listeners>
         <listener class-name="automation.listeners.TestNGListener"/>
@@ -10,7 +10,6 @@
 
     <test name="OnePlus 13">
         <parameter name="platformName" value="Android"/>
-        <parameter name="xmlUdid" value="f1aaaa8d"/>
         <parameter name="xmlSystemPort" value="8204"/>
         <classes>
             <class name="automation.launchers.CheckOutLauncher"/>

@@ -1,6 +1,7 @@
 package automation.launchers;
 
 import automation.drivers.DriverManager;
+import automation.utils.ConfigurationsUtils;
 import automation.utils.RetryAnalyzer;
 import io.cucumber.testng.AbstractTestNGCucumberTests;
 import io.cucumber.testng.FeatureWrapper;
@@ -40,15 +41,16 @@ public class BaseLauncher extends AbstractTestNGCucumberTests {
             @Optional("") String xmlSystemPort,
             @Optional("") String xmlWdaLocalPort
     ) {
-        this.cachedPlatform = normalize(platformName);
-        this.cachedUdid = normalize(xmlUdid);
+        String xmlPlatform = normalize(platformName).toLowerCase(Locale.ROOT);
+        this.cachedPlatform = resolveEffectivePlatform(xmlPlatform);
+        this.cachedUdid = resolveEffectiveUdid(this.cachedPlatform, xmlUdid);
         this.cachedSystemPort = normalize(xmlSystemPort);
         this.cachedWdaLocalPort = normalize(xmlWdaLocalPort);
         this.effectivePort = !this.cachedSystemPort.isBlank()
                 ? this.cachedSystemPort
                 : this.cachedWdaLocalPort;
 
-        enforcePlatformFilterIfRequested();
+        enforcePlatformFilterIfRequested(xmlPlatform);
 
         log.info(
                 "Configuring Class [{}] -> Platform: [{}], UDID: [{}], Port: [{}], WDA: [{}], ThreadId: {}",
@@ -64,7 +66,7 @@ public class BaseLauncher extends AbstractTestNGCucumberTests {
             DriverManager.setDeviceConfig(this.cachedUdid, this.effectivePort);
             setMdcDeviceContext(this.cachedUdid, this.effectivePort);
         } else {
-            log.warn("No xmlUdid provided for [{}]; relying on existing DriverManager/System config", getClass().getSimpleName());
+            log.warn("No UDID resolved for [{}]; relying on existing DriverManager/System config", getClass().getSimpleName());
         }
     }
 
@@ -140,14 +142,39 @@ public class BaseLauncher extends AbstractTestNGCucumberTests {
         DriverManager.clearDeviceConfig();
     }
 
-    private void enforcePlatformFilterIfRequested() {
+    private String resolveEffectivePlatform(String xmlPlatform) {
+        if (!xmlPlatform.isBlank()) {
+            return xmlPlatform;
+        }
+        String sysPlatform = normalize(System.getProperty("platform")).toLowerCase(Locale.ROOT);
+        if (!sysPlatform.isBlank()) {
+            return sysPlatform;
+        }
+        return normalize(ConfigurationsUtils.readGlobalProperty("platform")).toLowerCase(Locale.ROOT);
+    }
+
+    private String resolveEffectiveUdid(String platform, String xmlUdid) {
+        String xmlNorm = normalize(xmlUdid);
+        if (!xmlNorm.isBlank()) {
+            return xmlNorm;
+        }
+        String sysUdid = normalize(System.getProperty("udid"));
+        if (!sysUdid.isBlank()) {
+            return sysUdid;
+        }
+        String key = "ios".equals(platform) ? "ios.udid" : "android.udid";
+        return normalize(ConfigurationsUtils.readGlobalProperty(key));
+    }
+
+    private void enforcePlatformFilterIfRequested(String xmlPlatform) {
         String requestedPlatform = normalize(System.getProperty("platform")).toLowerCase(Locale.ROOT);
         if (requestedPlatform.isBlank() || "all".equals(requestedPlatform)) {
             return;
         }
-        if (!this.cachedPlatform.isBlank() && !requestedPlatform.equals(this.cachedPlatform.toLowerCase(Locale.ROOT))) {
+        String targetPlatform = !xmlPlatform.isBlank() ? xmlPlatform : this.cachedPlatform;
+        if (!targetPlatform.isBlank() && !requestedPlatform.equals(targetPlatform)) {
             throw new SkipException(
-                    "Skipping [" + getClass().getSimpleName() + "] for platform [" + this.cachedPlatform
+                    "Skipping [" + getClass().getSimpleName() + "] for platform [" + targetPlatform
                             + "] because -Dplatform=" + requestedPlatform
             );
         }

@@ -14,12 +14,13 @@ import java.net.ServerSocket;
 import java.net.URI;
 import java.net.URL;
 import java.time.Duration;
+import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class AppiumDriverProvider implements Provider<AppiumDriver> {
 
     private static final String DEFAULT_APPIUM_URL = "http://127.0.0.1:4723/";
-    private static final String ONEPLUS_APPIUM_URL = "http://127.0.0.1:4725/";
+    private static final String REAL_DEVICE_APPIUM_URL = "http://127.0.0.1:4725/";
     private static final String ANDROID_SWAGLABS_APK =
             System.getProperty("user.dir") + "/src/test/resources/apps/Android.SauceLabs.Mobile.Sample.app.2.7.1.apk";
     private static final String IOS_APP_PATH =
@@ -31,7 +32,7 @@ public class AppiumDriverProvider implements Provider<AppiumDriver> {
 
     @Override
     public AppiumDriver get() {
-        long threadId = Thread.currentThread().getId();
+        long threadId = Thread.currentThread().threadId();
         Object lock = THREAD_LOCKS.computeIfAbsent(threadId, id -> new Object());
 
         synchronized (lock) {
@@ -40,19 +41,18 @@ public class AppiumDriverProvider implements Provider<AppiumDriver> {
                 return existing;
             }
 
-            String udid = DriverManager.getUdid();
-            String platform = resolvePlatform(udid);
+            String rawUdid = resolveThreadUdid();
+            String platform = resolvePlatform(rawUdid);
+            String udid;
 
             try {
                 AppiumDriver driver;
 
                 if ("ios".equals(platform)) {
-                    if (udid == null || udid.isBlank() || udid.startsWith("emulator-")) {
-                        udid = DEFAULT_IOS_UDID;
-                    }
+                    udid = resolveIosUdid(rawUdid);
 
-                    URL serverUrl = URI.create(resolveAppiumUrl(udid)).toURL();
-                    int wdaPort = resolveFreePort(null, 8100);
+                    URL serverUrl = URI.create(resolveAppiumUrl(udid, platform)).toURL();
+                    int wdaPort = resolveFreePort(parsePortOrNull(DriverManager.getSystemPort()), 8100);
 
                     XCUITestOptions options = new XCUITestOptions()
                             .setPlatformName("iOS")
@@ -75,12 +75,10 @@ public class AppiumDriverProvider implements Provider<AppiumDriver> {
 
                     driver = new IOSDriver(serverUrl, options);
                 } else {
-                    if (udid == null || udid.isBlank() || udid.matches("[0-9A-Fa-f-]{20,}")) {
-                        udid = DEFAULT_ANDROID_UDID;
-                    }
+                    udid = resolveAndroidUdid(rawUdid);
 
                     boolean isEmulator = udid.startsWith("emulator-");
-                    URL serverUrl = URI.create(resolveAppiumUrl(udid)).toURL();
+                    URL serverUrl = URI.create(resolveAppiumUrl(udid, platform)).toURL();
 
                     Integer preferredSysPort = parsePortOrNull(DriverManager.getSystemPort());
                     int fallbackPort = isEmulator ? 8200 : 8204;
@@ -95,11 +93,10 @@ public class AppiumDriverProvider implements Provider<AppiumDriver> {
                             .setAppActivity(".SplashActivity")
                             .setAppWaitActivity("*")
                             .setAutoGrantPermissions(true)
-                            .setNoReset(!isEmulator) // true למכשיר פיזי (עוקף pm clear), false לאמולטור
+                            .setNoReset(!isEmulator)
                             .setFullReset(false)
                             .setNewCommandTimeout(Duration.ofSeconds(180));
 
-                    // באמולטור אפשר להתקין/לאפס עם APK; במכשיר פיזי אם כבר מותקן עדיף לא לכפות התקנה חוזרת
                     if (isEmulator) {
                         options.setApp(ANDROID_SWAGLABS_APK);
                     }
@@ -116,21 +113,22 @@ public class AppiumDriverProvider implements Provider<AppiumDriver> {
 
             } catch (Exception e) {
                 throw new RuntimeException(
-                        "CRITICAL: Failed to initialize AppiumDriver for platform: " + platform + ", udid: " + udid, e
+                        "CRITICAL: Failed to initialize AppiumDriver for platform: " + platform + ", udid: " + rawUdid, e
                 );
             }
         }
     }
 
-    private String resolveAppiumUrl(String udid) {
-        String sysProp = System.getProperty("appium.url");
-        if (sysProp != null && !sysProp.isBlank()) {
-            return sysProp.trim();
+    private String resolveThreadUdid() {
+        String driverUdid = DriverManager.getUdid();
+        if (driverUdid != null && !driverUdid.isBlank()) {
+            return driverUdid.trim();
         }
-        if ("f1aaaa8d".equals(udid)) {
-            return ONEPLUS_APPIUM_URL;
+        String sysUdid = System.getProperty("udid");
+        if (sysUdid != null && !sysUdid.isBlank()) {
+            return sysUdid.trim();
         }
-        return DEFAULT_APPIUM_URL;
+        return "";
     }
 
     private String resolvePlatform(String udid) {
@@ -138,7 +136,7 @@ public class AppiumDriverProvider implements Provider<AppiumDriver> {
             if (udid.startsWith("emulator-")) {
                 return "android";
             }
-            if (udid.matches("[0-9A-Fa-f-]{20,}")) {
+            if (isIosUdid(udid)) {
                 return "ios";
             }
         }
@@ -147,7 +145,53 @@ public class AppiumDriverProvider implements Provider<AppiumDriver> {
         if (prop == null || prop.isBlank()) {
             prop = ConfigurationsUtils.readGlobalProperty("platform");
         }
-        return (prop == null || prop.isBlank()) ? "android" : prop.toLowerCase().trim();
+        if (prop != null && !prop.isBlank()) {
+            String normalized = prop.toLowerCase(Locale.ROOT).trim();
+            if ("ios".equals(normalized) || "android".equals(normalized)) {
+                return normalized;
+            }
+        }
+        return "android";
+    }
+
+    private String resolveAndroidUdid(String currentUdid) {
+        if (currentUdid != null && !currentUdid.isBlank() && !isIosUdid(currentUdid)) {
+            return currentUdid.trim();
+        }
+        String fromProps = ConfigurationsUtils.readGlobalProperty("android.udid");
+        if (fromProps != null && !fromProps.isBlank()) {
+            return fromProps.trim();
+        }
+        return DEFAULT_ANDROID_UDID;
+    }
+
+    private String resolveIosUdid(String currentUdid) {
+        if (currentUdid != null && !currentUdid.isBlank() && !currentUdid.startsWith("emulator-")) {
+            return currentUdid.trim();
+        }
+        String fromProps = ConfigurationsUtils.readGlobalProperty("ios.udid");
+        if (fromProps != null && !fromProps.isBlank()) {
+            return fromProps.trim();
+        }
+        return DEFAULT_IOS_UDID;
+    }
+
+    private boolean isIosUdid(String udid) {
+        return udid != null && udid.matches("[0-9A-Fa-f-]{20,}");
+    }
+
+    private String resolveAppiumUrl(String udid, String platform) {
+        String sysProp = System.getProperty("appium.url");
+        if (sysProp != null && !sysProp.isBlank()) {
+            return sysProp.trim();
+        }
+        if ("f1aaaa8d".equals(udid)) {
+            return REAL_DEVICE_APPIUM_URL;
+        }
+        if ("ios".equals(platform) && isIosUdid(udid)) {
+            return REAL_DEVICE_APPIUM_URL;
+        }
+        return DEFAULT_APPIUM_URL;
     }
 
     private Integer parsePortOrNull(Object portValue) {
