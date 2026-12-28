@@ -31,11 +31,15 @@
         <parameter name="xmlUdid" value="emulator-5556"/>
         <parameter name="xmlSystemPort" value="8202"/>
         <classes>
-            <class name="automation.launchers.LoginLauncher"/>
-            <class name="automation.launchers.ProductsLauncher"/>
             <class name="automation.launchers.CheckOutLauncher"/>
-            <class name="automation.launchers.NavigationLauncher"/>
+            <class name="automation.launchers.DrawingLauncher"/>
+            <class name="automation.launchers.FooterLauncher"/>
             <class name="automation.launchers.GeoLocationsLauncher"/>
+            <class name="automation.launchers.LoginLauncher"/>
+            <class name="automation.launchers.NavigationLauncher"/>
+            <class name="automation.launchers.ProductLauncher"/>
+            <class name="automation.launchers.ProductsLauncher"/>
+            <class name="automation.launchers.WebViewLauncher"/>
         </classes>
     </test>
 
