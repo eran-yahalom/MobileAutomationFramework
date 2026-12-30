@@ -23,7 +23,7 @@
             <class name="automation.launchers.ProductLauncher"/>
             <class name="automation.launchers.ProductsLauncher"/>
             <class name="automation.launchers.WebViewLauncher"/>
+            <class name="automation.launchers.DeviceActionsLauncher"/>
         </classes>
     </test>
-
 </suite>

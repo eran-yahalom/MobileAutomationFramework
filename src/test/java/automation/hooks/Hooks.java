@@ -1,5 +1,8 @@
 package automation.hooks;
 
+import automation.device.ConnectedDeviceResolver.Platform;
+import automation.device.DeviceContext;
+import automation.device.DeviceContextFactory;
 import automation.drivers.DriverManager;
 import automation.utils.AllureUtils;
 import com.google.inject.Inject;
@@ -12,10 +15,6 @@ import lombok.extern.log4j.Log4j2;
 
 @Log4j2
 public class Hooks {
-    private static final String IOS_BUNDLE_ID =
-            System.getProperty("ios.bundle.id", "com.saucelabs.SwagLabsMobileApp");
-    private static final String ANDROID_APP_PACKAGE =
-            System.getProperty("android.app.package", "com.swaglabsmobileapp");
 
     private AppiumDriver driver;
 
@@ -59,15 +58,41 @@ public class Hooks {
         }
         try {
             if (currentDriver instanceof InteractsWithApps appDriver) {
-                String bundleOrPkg = isIosDriver(currentDriver) ? IOS_BUNDLE_ID : ANDROID_APP_PACKAGE;
-                if (bundleOrPkg != null && !bundleOrPkg.isBlank()) {
-                    appDriver.terminateApp(bundleOrPkg);
-                    log.info("[DRIVER] Terminated app: {}", bundleOrPkg);
+                String appId = resolveAppIdForTermination(currentDriver);
+                if (appId != null && !appId.isBlank()) {
+                    appDriver.terminateApp(appId);
+                    log.info("[DRIVER] Terminated app: {}", appId);
+                } else {
+                    log.warn("[DRIVER] No dynamic appId resolved; skipping terminateApp.");
                 }
             }
         } catch (Exception e) {
             log.warn("[DRIVER] Could not terminate app cleanly: {}", e.getMessage());
         }
+    }
+
+    private String resolveAppIdForTermination(AppiumDriver currentDriver) {
+        boolean isIos = isIosDriver(currentDriver);
+        Platform platformEnum = isIos ? Platform.IOS : Platform.ANDROID;
+        DriverManager.setActivePlatform(platformEnum);
+
+        String platformHint = isIos ? "ios" : "android";
+        String systemOverride = isIos
+                ? System.getProperty("ios.bundle.id")
+                : System.getProperty("android.app.package");
+
+        if (systemOverride != null && !systemOverride.isBlank()) {
+            return systemOverride.trim();
+        }
+
+        String port = DriverManager.getPort();
+        DeviceContext context = DeviceContextFactory.getOrResolve(
+                platformHint,
+                DriverManager.getUdid(platformEnum),
+                port,
+                "swag"
+        );
+        return (context != null && context.hasAppId()) ? context.appId() : DriverManager.getAppId(platformEnum);
     }
 
     private boolean isIosDriver(AppiumDriver currentDriver) {
@@ -86,7 +111,7 @@ public class Hooks {
         }
 
         this.driver = null;
-        DriverManager.removeDriver();
-        log.info("[DRIVER] Dead driver cleared via DriverManager.removeDriver().");
+        DriverManager.setDriver(null);
+        log.info("[DRIVER] Dead driver cleared via DriverManager.setDriver(null).");
     }
 }

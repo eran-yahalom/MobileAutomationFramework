@@ -184,6 +184,62 @@ public class ConfigurationsUtils {
         }
         return titles;
     }
+
+//    public static boolean isRealDevice() {
+//        String sysProp = System.getProperty("realDevice");
+//        if (sysProp != null && !sysProp.isBlank()) {
+//            return Boolean.parseBoolean(sysProp.trim());
+//        }
+//        String envVar = System.getenv("REAL_DEVICE");
+//        if (envVar != null && !envVar.isBlank()) {
+//            return Boolean.parseBoolean(envVar.trim());
+//        }
+//        String prop = readGlobalProperty("realDevice");
+//        return prop != null && Boolean.parseBoolean(prop.trim());
+//    }
+
+    public static String getConfig(String key, String fallback) {
+        String sysProp = System.getProperty(key);
+        if (sysProp != null && !sysProp.isBlank()) {
+            return sysProp.trim();
+        }
+        String envKey = key.replace('.', '_').toUpperCase(Locale.ROOT);
+        String envVal = System.getenv(envKey);
+        if (envVal != null && !envVal.isBlank()) {
+            return envVal.trim();
+        }
+        String prop = readGlobalProperty(key);
+        if (prop != null && !prop.isBlank()) {
+            return prop.trim();
+        }
+        return fallback;
+    }
+
+    public static int getConfigInt(String key, int fallback) {
+        String value = getConfig(key, null);
+        if (value == null || value.isBlank()) {
+            return fallback;
+        }
+        try {
+            int parsed = Integer.parseInt(value.trim());
+            return parsed > 0 ? parsed : fallback;
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
+    }
+
+    public static boolean isRealDevice() {
+        String sysProp = System.getProperty("realDevice");
+        if (sysProp != null && !sysProp.isBlank()) {
+            return Boolean.parseBoolean(sysProp.trim());
+        }
+        String envVar = System.getenv("REAL_DEVICE");
+        if (envVar != null && !envVar.isBlank()) {
+            return Boolean.parseBoolean(envVar.trim());
+        }
+        String prop = readGlobalProperty("realDevice");
+        return prop != null && Boolean.parseBoolean(prop.trim());
+    }
 }
 
 

@@ -1,5 +1,9 @@
 package automation.launchers;
 
+import automation.device.ConnectedDeviceResolver.Platform;
+import automation.device.DeviceContext;
+import automation.device.DeviceContextFactory;
+import automation.device.DeviceDetailsDto;
 import automation.drivers.DriverManager;
 import automation.utils.ConfigurationsUtils;
 import automation.utils.RetryAnalyzer;
@@ -28,6 +32,7 @@ public class BaseLauncher extends AbstractTestNGCucumberTests {
     private static final String MDC_SCENARIO = "scenario";
 
     private String cachedPlatform;
+    private Platform cachedPlatformEnum;
     private String cachedUdid;
     private String cachedSystemPort;
     private String cachedWdaLocalPort;
@@ -43,12 +48,20 @@ public class BaseLauncher extends AbstractTestNGCucumberTests {
     ) {
         String xmlPlatform = normalize(platformName).toLowerCase(Locale.ROOT);
         this.cachedPlatform = resolveEffectivePlatform(xmlPlatform);
-        this.cachedUdid = resolveEffectiveUdid(this.cachedPlatform, xmlUdid);
+        this.cachedPlatformEnum = toPlatformEnum(this.cachedPlatform);
+        DriverManager.setActivePlatform(this.cachedPlatformEnum);
+
         this.cachedSystemPort = normalize(xmlSystemPort);
         this.cachedWdaLocalPort = normalize(xmlWdaLocalPort);
         this.effectivePort = !this.cachedSystemPort.isBlank()
                 ? this.cachedSystemPort
                 : this.cachedWdaLocalPort;
+
+        if (!this.effectivePort.isBlank()) {
+            DriverManager.setPort(this.cachedPlatformEnum, this.effectivePort);
+        }
+
+        this.cachedUdid = resolveEffectiveUdid(this.cachedPlatform, xmlUdid);
 
         enforcePlatformFilterIfRequested(xmlPlatform);
 
@@ -63,7 +76,7 @@ public class BaseLauncher extends AbstractTestNGCucumberTests {
         );
 
         if (!this.cachedUdid.isBlank()) {
-            DriverManager.setDeviceConfig(this.cachedUdid, this.effectivePort);
+            applyDeviceConfig(this.cachedPlatformEnum, this.cachedUdid, this.effectivePort);
             setMdcDeviceContext(this.cachedUdid, this.effectivePort);
         } else {
             log.warn("No UDID resolved for [{}]; relying on existing DriverManager/System config", getClass().getSimpleName());
@@ -94,7 +107,7 @@ public class BaseLauncher extends AbstractTestNGCucumberTests {
                 scenarioName,
                 featureName,
                 DriverManager.getUdid(),
-                DriverManager.getSystemPort(),
+                DriverManager.getPort(),
                 Thread.currentThread().threadId()
         );
 
@@ -139,7 +152,7 @@ public class BaseLauncher extends AbstractTestNGCucumberTests {
                 this.effectivePort
         );
         clearMdcDeviceContext();
-        DriverManager.clearDeviceConfig();
+        DriverManager.unload();
     }
 
     private String resolveEffectivePlatform(String xmlPlatform) {
@@ -154,16 +167,71 @@ public class BaseLauncher extends AbstractTestNGCucumberTests {
     }
 
     private String resolveEffectiveUdid(String platform, String xmlUdid) {
-        String xmlNorm = normalize(xmlUdid);
-        if (!xmlNorm.isBlank()) {
-            return xmlNorm;
+        Platform platformEnum = toPlatformEnum(platform);
+
+        String normalizedXmlUdid = normalize(xmlUdid);
+        if (!normalizedXmlUdid.isBlank()) {
+            applyDeviceConfig(platformEnum, normalizedXmlUdid, this.effectivePort);
+            return normalizedXmlUdid;
         }
+
         String sysUdid = normalize(System.getProperty("udid"));
         if (!sysUdid.isBlank()) {
+            applyDeviceConfig(platformEnum, sysUdid, this.effectivePort);
             return sysUdid;
         }
-        String key = "ios".equals(platform) ? "ios.udid" : "android.udid";
-        return normalize(ConfigurationsUtils.readGlobalProperty(key));
+
+        String driverUdid = normalize(DriverManager.getUdid(platformEnum));
+        if (!driverUdid.isBlank()) {
+            return driverUdid;
+        }
+
+        try {
+            DeviceContext ctx = DeviceContextFactory.getOrResolve(
+                    platform,
+                    null,
+                    this.effectivePort,
+                    "swag"
+            );
+            if (ctx != null && ctx.hasUdid()) {
+                String resolvedUdid = normalize(ctx.udid());
+                DeviceDetailsDto existing = DriverManager.getDetails(platformEnum);
+                DriverManager.setDetails(new DeviceDetailsDto(
+                        platformEnum,
+                        resolvedUdid,
+                        ctx.appId(),
+                        !this.effectivePort.isBlank() ? this.effectivePort : ctx.port(),
+                        existing != null ? existing.deviceName() : null,
+                        existing != null ? existing.osVersion() : null,
+                        existing != null ? existing.appActivity() : null,
+                        existing != null && existing.emulator()
+                ));
+                return resolvedUdid;
+            }
+        } catch (Exception ignored) {
+            // Fallback to global.properties below
+        }
+
+        String fallbackUdid = resolveFallbackUdidFromGlobalProperties(platform);
+        if (!fallbackUdid.isBlank()) {
+            applyDeviceConfig(platformEnum, fallbackUdid, this.effectivePort);
+        }
+        return fallbackUdid;
+    }
+
+    private String resolveFallbackUdidFromGlobalProperties(String platform) {
+        if ("ios".equalsIgnoreCase(platform)) {
+            return normalize(ConfigurationsUtils.readGlobalProperty("ios.udid"));
+        }
+
+        boolean realDevice = ConfigurationsUtils.isRealDevice();
+        if (!realDevice) {
+            String emulatorUdid = normalize(ConfigurationsUtils.readGlobalProperty("android.emulator.udid"));
+            if (!emulatorUdid.isBlank()) {
+                return emulatorUdid;
+            }
+        }
+        return normalize(ConfigurationsUtils.readGlobalProperty("android.udid"));
     }
 
     private void enforcePlatformFilterIfRequested(String xmlPlatform) {
@@ -185,8 +253,13 @@ public class BaseLauncher extends AbstractTestNGCucumberTests {
             return;
         }
 
-        String currentUdid = normalize(DriverManager.getUdid());
-        String currentPort = normalize(DriverManager.getSystemPort());
+        Platform platformEnum = this.cachedPlatformEnum != null
+                ? this.cachedPlatformEnum
+                : toPlatformEnum(this.cachedPlatform);
+        DriverManager.setActivePlatform(platformEnum);
+
+        String currentUdid = normalize(DriverManager.getUdid(platformEnum));
+        String currentPort = normalize(DriverManager.getPort());
         String expectedPort = normalize(this.effectivePort);
 
         if (!Objects.equals(currentUdid, this.cachedUdid) || !Objects.equals(currentPort, expectedPort)) {
@@ -198,9 +271,23 @@ public class BaseLauncher extends AbstractTestNGCucumberTests {
                     expectedPort,
                     Thread.currentThread().threadId()
             );
-            DriverManager.setDeviceConfig(this.cachedUdid, expectedPort);
+            applyDeviceConfig(platformEnum, this.cachedUdid, expectedPort);
         }
         setMdcDeviceContext(this.cachedUdid, expectedPort);
+    }
+
+    private void applyDeviceConfig(Platform platform, String udid, String port) {
+        DriverManager.setActivePlatform(platform);
+        if (udid != null && !udid.isBlank()) {
+            DriverManager.setUdid(platform, udid);
+        }
+        if (port != null && !port.isBlank()) {
+            DriverManager.setPort(platform, port);
+        }
+    }
+
+    private Platform toPlatformEnum(String platform) {
+        return "ios".equalsIgnoreCase(platform) ? Platform.IOS : Platform.ANDROID;
     }
 
     private void setMdcDeviceContext(String udid, String systemPort) {

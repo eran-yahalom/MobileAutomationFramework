@@ -9,6 +9,7 @@ import io.appium.java_client.pagefactory.AndroidFindBy;
 import io.appium.java_client.pagefactory.iOSXCUITFindBy;
 import lombok.extern.log4j.Log4j2;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -73,7 +74,7 @@ public class LoginPage extends BasePage {
     public boolean clickLoginButton() {
         try {
             scrollToText("LOGIN");
-            click(loginButton);
+            wait.until(ExpectedConditions.elementToBeClickable(loginButton)).click();
             return true;
         } catch (Exception e) {
             log.error("Failed to click login button: " + e.getMessage());
@@ -154,6 +155,7 @@ public class LoginPage extends BasePage {
         errorScenariosMap.put("no user name", () -> isLoginErrorMessageDisplayed("emptyUsernameErrorMessage"));
         errorScenariosMap.put("no password", () -> isLoginErrorMessageDisplayed("emptyPasswordErrorMessage"));
         errorScenariosMap.put("problem user", () -> isLoginErrorMessageDisplayed("lockedOutErrorMessageText"));
+        errorScenariosMap.put("no internet", () -> isLoginErrorMessageDisplayed("noInternetErrorMessage"));
 
         String cleanKey = scenario.trim().toLowerCase();
         Supplier<Boolean> scenarioAction = errorScenariosMap.get(cleanKey);

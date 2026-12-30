@@ -15,15 +15,16 @@
         <parameter name="xmlUdid" value="emulator-5554"/>
         <parameter name="xmlSystemPort" value="8200"/>
         <classes>
-<!--            <class name="automation.launchers.CheckOutLauncher"/>-->
-<!--            <class name="automation.launchers.DrawingLauncher"/>-->
-<!--            <class name="automation.launchers.FooterLauncher"/>-->
-<!--            <class name="automation.launchers.GeoLocationsLauncher"/>-->
+            <class name="automation.launchers.CheckOutLauncher"/>
+            <class name="automation.launchers.DrawingLauncher"/>
+            <class name="automation.launchers.FooterLauncher"/>
+            <class name="automation.launchers.GeoLocationsLauncher"/>
             <class name="automation.launchers.LoginLauncher"/>
-<!--            <class name="automation.launchers.NavigationLauncher"/>-->
-<!--            <class name="automation.launchers.ProductLauncher"/>-->
-<!--            <class name="automation.launchers.ProductsLauncher"/>-->
-<!--            <class name="automation.launchers.WebViewLauncher"/>-->
+            <class name="automation.launchers.NavigationLauncher"/>
+            <class name="automation.launchers.ProductLauncher"/>
+            <class name="automation.launchers.ProductsLauncher"/>
+            <class name="automation.launchers.WebViewLauncher"/>
+            <class name="automation.launchers.DeviceActionsLauncher"/>
         </classes>
     </test>
 
@@ -32,6 +33,25 @@
         <parameter name="platformName" value="Android"/>
         <parameter name="xmlUdid" value="emulator-5556"/>
         <parameter name="xmlSystemPort" value="8202"/>
+        <classes>
+          <class name="automation.launchers.CheckOutLauncher"/>
+            <class name="automation.launchers.DrawingLauncher"/>
+            <class name="automation.launchers.FooterLauncher"/>
+            <class name="automation.launchers.GeoLocationsLauncher"/>
+            <class name="automation.launchers.LoginLauncher"/>
+            <class name="automation.launchers.NavigationLauncher"/>
+            <class name="automation.launchers.ProductLauncher"/>
+            <class name="automation.launchers.ProductsLauncher"/>
+            <class name="automation.launchers.WebViewLauncher"/>
+            <class name="automation.launchers.DeviceActionsLauncher"/>
+        </classes>
+    </test>
+    -->
+
+    <test name="iPhone Simulator">
+        <parameter name="platformName" value="iOS"/>
+        <parameter name="xmlUdid" value="A61883F1-D2C5-46E0-99E6-462DF145AC38"/>
+        <parameter name="xmlWdaLocalPort" value="8100"/>
         <classes>
             <class name="automation.launchers.CheckOutLauncher"/>
             <class name="automation.launchers.DrawingLauncher"/>
@@ -42,16 +62,7 @@
             <class name="automation.launchers.ProductLauncher"/>
             <class name="automation.launchers.ProductsLauncher"/>
             <class name="automation.launchers.WebViewLauncher"/>
-        </classes>
-    </test>
-    -->
-
-    <test name="iPhone Simulator">
-        <parameter name="platformName" value="iOS"/>
-        <parameter name="xmlUdid" value="A61883F1-D2C5-46E0-99E6-462DF145AC38"/>
-        <parameter name="xmlWdaLocalPort" value="8100"/>
-        <classes>
-            <class name="automation.launchers.LoginLauncher"/>
+            <class name="automation.launchers.DeviceActionsLauncher"/>
         </classes>
     </test>
 </suite>
